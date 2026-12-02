@@ -1,0 +1,7 @@
+# editor / OS cruft
+*.bak
+*.swp
+.DS_Store
+.idea/
+.vscode/
+.claude/settings.local.json
