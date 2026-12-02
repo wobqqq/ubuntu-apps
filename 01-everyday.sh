@@ -24,7 +24,6 @@ sudo apt-get install -y \
 flatpak install -y --user flathub \
   com.google.Chrome \
   org.telegram.desktop \
-  com.github.IsmaelMartinez.teams_for_linux \
   org.gnome.gitlab.somas.Apostrophe
 
 # --- Default applications (browser + media players) ---

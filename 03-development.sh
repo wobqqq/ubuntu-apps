@@ -2,9 +2,8 @@
 #
 # 03-development.sh — backend / web development tools.
 #
-# CLI tools (httpie, database clients, packet capture), the git/docker terminal
-# UIs (lazygit, lazydocker), GUI editors and clients (VS Code, DBeaver, Bruno),
-# and PhpStorm.
+# CLI tools (httpie, database clients), the git/docker terminal UIs (lazygit,
+# lazydocker), GUI clients (DBeaver, Bruno), and PhpStorm.
 #
 # Needs universe + Flathub — run ./00-base.sh first. yq comes from ./02-terminal.sh.
 #
@@ -18,21 +17,13 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
 # --- CLI development tools from the Ubuntu repos ---
-# Wireshark asks on install whether non-root users may capture; answer yes up
-# front so apt doesn't stop at the prompt.
-echo 'wireshark-common wireshark-common/install-setuid boolean true' | sudo debconf-set-selections
 sudo apt-get install -y \
   jq httpie \
   mycli pgcli \
-  net-tools \
-  wireshark
-
-# Let your user capture packets in Wireshark without root (takes effect next login).
-sudo usermod -aG wireshark "$USER" || true
+  net-tools
 
 # --- GUI development apps from Flathub ---
 flatpak install -y --user flathub \
-  com.visualstudio.code \
   io.dbeaver.DBeaverCommunity \
   com.usebruno.Bruno
 
@@ -70,4 +61,4 @@ fi
 # line if you don't run PHP in Docker.
 sudo ufw allow from 172.16.0.0/12 to any port 9003 proto tcp || true
 
-echo "Development tools installed. Log out and back in for Wireshark capture permissions."
+echo "Development tools installed."

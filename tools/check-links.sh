@@ -17,8 +17,6 @@ need() {  # label, value
   if [[ -n "$2" ]]; then echo "ok    $1"; else echo "FAIL  $1"; failed=1; fi
 }
 
-# The Ubuntu release the scripts target. NOTE: bump it with the next LTS.
-codename=resolute
 check "Flathub remote" https://flathub.org/repo/flathub.flatpakrepo
 while read -r app; do
   check "Flathub $app" "https://flathub.org/api/v2/appstream/$app"
@@ -51,12 +49,6 @@ for spec in 'jesseduffield/lazygit lazygit_{version}_linux_x86_64.tar.gz' 'jesse
   need "$asset checksum" "$(curl -fsSL "https://github.com/$repo/releases/download/$tag/checksums.txt" | checksum_for "$asset" || true)"
 done
 
-tag=$(github_latest_tag sinelaw/fresh || true)
-need "fresh latest release" "$tag"
-deb="fresh-editor_${tag#v}-1_amd64.deb"
-check "$deb" "https://github.com/sinelaw/fresh/releases/download/$tag/$deb"
-need "$deb checksum" "$(curl -fsSL "https://github.com/sinelaw/fresh/releases/download/$tag/$deb.sha256" | checksum_for "$deb" || true)"
-
 release=$(curl -fsSL "https://data.services.jetbrains.com/products/releases?code=PS&latest=true&type=release")
 check "PhpStorm" "$(jq -r '.PS[0].downloads.linux.link' <<<"$release")"
 check "PhpStorm checksum" "$(jq -r '.PS[0].downloads.linux.checksumLink' <<<"$release")"
@@ -66,8 +58,5 @@ need "Windscribe latest release" "$tag"
 deb="windscribe_${tag#v}_amd64.deb"
 check "$deb" "https://github.com/Windscribe/Desktop-App/releases/download/$tag/$deb"
 need "$deb checksum" "$(github_asset_sha256 Windscribe/Desktop-App "$tag" "$deb" || true)"
-
-check "Cloudflare WARP signing key" https://pkg.cloudflareclient.com/pubkey.gpg
-check "Cloudflare WARP repository ($codename)" "https://pkg.cloudflareclient.com/dists/$codename/Release"
 
 exit "$failed"

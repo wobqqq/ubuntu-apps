@@ -26,11 +26,10 @@ The repository contains modular setup scripts and hardware-specific configuratio
 | [`00-base.sh`](00-base.sh) | **Base** | Enablers (universe/multiverse, Flathub), system upgrade, removes the Thunderbird snap, codecs (ffmpeg + `ubuntu-restricted-addons`), enables ufw, SSH key creation, HiDPI desktop tweaks, and core GNOME Shell extensions. |
 | [`01-everyday.sh`](01-everyday.sh) | **Everyday** | Installs standard GUI apps (VLC, Chrome, Telegram, KeePassXC, GIMP, Xournal++, etc.), configures default MIME types, and binds **Flameshot** to the PrintScreen key. |
 | [`02-terminal.sh`](02-terminal.sh) | **Terminal** | Customizes terminal with **fish** as default, **Ptyxis** terminal (Ctrl+Alt+T), **Starship** prompt, modern CLI utilities (`ripgrep`, `fd`, `bat`, `eza`, `zoxide`, `direnv`, `btop`, `ncdu`, `tmux`, `jq`, mikefarah's `yq`), and **yazi** file manager (with rich media and file previews). |
-| [`03-development.sh`](03-development.sh) | **Development** | Installs backend dev tools: `httpie`, `mycli`, `pgcli`, `wireshark` (runs without root), `lazygit`, `lazydocker`, VS Code (Flatpak), DBeaver (Flatpak), Bruno (Flatpak), PhpStorm (installed to `/opt`), and opens firewall port `9003` for Docker-to-host Xdebug connection. |
+| [`03-development.sh`](03-development.sh) | **Development** | Installs backend dev tools: `httpie`, `mycli`, `pgcli`, `lazygit`, `lazydocker`, DBeaver (Flatpak), Bruno (Flatpak), PhpStorm (installed to `/opt`), and opens firewall port `9003` for Docker-to-host Xdebug connection. |
 | [`04-games.sh`](04-games.sh) | **Games** | Installs Steam (multiverse, i386 enabled) and GameMode. Provides hybrid-GPU launch configurations. |
-| [`05-vpn.sh`](05-vpn.sh) | **VPN** | Installs Windscribe (GUI + CLI, verified `.deb` from its GitHub release) and Cloudflare WARP (CLI, Cloudflare's apt repo). They manage their own firewall rules and cannot be run concurrently. |
+| [`05-vpn.sh`](05-vpn.sh) | **VPN** | Installs Windscribe (GUI + CLI, verified `.deb` from its GitHub release). It manages its own firewall rules. |
 | [`06-gemini-cli.sh`](06-gemini-cli.sh) | **AI CLI** | Node.js + Gemini CLI, with npm's global prefix in `~/.local`. |
-| [`07-fresh-editor.sh`](07-fresh-editor.sh) | **Editor** | Fresh terminal editor (verified GitHub release `.deb`), fish in its integrated terminal, set as `$EDITOR`/`$VISUAL`. |
 | [`predator-pt316-51s/`](predator-pt316-51s/) | **Hardware** | Custom configuration for the Acer Predator Triton 300 SE laptop, including `install-nvidia.sh` (the driver `ubuntu-drivers` recommends) and `nvidia-cheatsheet.md` for GPU monitoring and troubleshooting. |
 
 ---
@@ -48,9 +47,8 @@ chmod +x *.sh
 ./02-terminal.sh      # Shell, Ptyxis, custom prompt, and CLI tools
 ./03-development.sh   # Developer utilities
 ./04-games.sh         # Steam & GameMode
-./05-vpn.sh           # Windscribe & Cloudflare WARP setup
+./05-vpn.sh           # Windscribe
 ./06-gemini-cli.sh    # Node.js + Gemini CLI
-./07-fresh-editor.sh  # Fresh terminal editor
 ```
 
 *Note: Log out and back in after running `00-base.sh` and `02-terminal.sh` for shells, default terminals, GNOME extensions, and Flatpak icons to load properly.*

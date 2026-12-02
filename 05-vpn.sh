@@ -1,13 +1,9 @@
 #!/usr/bin/env bash
 #
-# 05-vpn.sh — VPN clients: Windscribe + Cloudflare WARP.
+# 05-vpn.sh — VPN client: Windscribe.
 #
-# Two tools for two jobs:
-#   • Windscribe — pick an exit country (geo), GUI + `windscribe-cli`
-#   • Cloudflare WARP — encrypt traffic/DNS via the nearest Cloudflare edge,
-#     CLI only, no location choice
-#
-# They can't run at the same time — both claim the default route.
+# Pick an exit country (geo), GUI + `windscribe-cli`; WireGuard and OpenVPN are
+# bundled.
 #
 # Needs no other script; only curl and jq (installed by ./00-base.sh).
 #
@@ -38,26 +34,8 @@ if [[ "$(deb_version windscribe)" != "${tag#v}" ]]; then
   sudo apt-get install -y "$work/$deb"
 fi
 
-# =============================================================================
-# Cloudflare WARP (real apt repo — updates come with `apt upgrade`)
-# =============================================================================
-
-# The repository is per Ubuntu release (its codename). If an Ubuntu upgrade lands
-# before Cloudflare publishes packages for it, `apt update` 404s on this source —
-# replace the codename in the file below with the last LTS that works.
-codename=$(sed -n 's/^VERSION_CODENAME=//p' /etc/os-release)
-curl -fsSL https://pkg.cloudflareclient.com/pubkey.gpg \
-  | sudo gpg --yes --dearmor --output /usr/share/keyrings/cloudflare-warp-archive-keyring.gpg
-echo "deb [signed-by=/usr/share/keyrings/cloudflare-warp-archive-keyring.gpg] https://pkg.cloudflareclient.com/ ${codename} main" \
-  | sudo tee /etc/apt/sources.list.d/cloudflare-client.list >/dev/null
-
-sudo apt-get update
-sudo apt-get install -y cloudflare-warp
-
 echo
-echo "Installed:"
-echo "  Windscribe $(deb_version windscribe)"
-echo "  Cloudflare WARP $(deb_version cloudflare-warp)"
+echo "Installed: Windscribe $(deb_version windscribe)"
 echo
 echo "Windscribe — log in once (GUI: Applications > Windscribe, or terminal):"
 echo "  windscribe-cli login"
@@ -67,15 +45,7 @@ echo "  windscribe-cli connect best       # fastest one"
 echo "  windscribe-cli status"
 echo "  windscribe-cli disconnect"
 echo
-echo "Cloudflare WARP — register once, then connect:"
-echo "  warp-cli registration new"
-echo "  warp-cli connect                  # no country choice: nearest Cloudflare edge"
-echo "  warp-cli mode doh                 # or: encrypt DNS only, traffic stays direct"
-echo "  warp-cli status"
-echo "  warp-cli disconnect"
-echo
-echo "Only one of them at a time. Check where you are coming out:"
+echo "Check where you are coming out:"
 echo "  curl -s https://ipinfo.io/json | jq '.ip, .country, .city'"
-echo "  curl -s https://www.cloudflare.com/cdn-cgi/trace | grep -E '^(colo|loc|warp)='"
 echo
-echo "The clients manage their own firewall rules — leave ufw as 00-base.sh set it up."
+echo "The client manages its own firewall rules — leave ufw as 00-base.sh set it up."

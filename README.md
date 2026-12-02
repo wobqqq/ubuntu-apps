@@ -19,11 +19,10 @@ can run — or just copy-paste from — one group at a time**:
 | [`00-base.sh`](00-base.sh) | **Base** (run first) | universe/multiverse, Flathub, system upgrade, codecs, core utils, firewall, SSH key, desktop tweaks |
 | [`01-everyday.sh`](01-everyday.sh) | **Everyday** | Browser, chat, media players, image tools, files, password manager, screenshots |
 | [`02-terminal.sh`](02-terminal.sh) | **Terminal** | fish, Ptyxis, Starship, modern CLI tools, yq, yazi file manager |
-| [`03-development.sh`](03-development.sh) | **Development** | HTTP/DB clients, lazygit/lazydocker, VS Code, DBeaver, Bruno, PhpStorm |
+| [`03-development.sh`](03-development.sh) | **Development** | HTTP/DB clients, lazygit/lazydocker, DBeaver, Bruno, PhpStorm |
 | [`04-games.sh`](04-games.sh) | **Games** | Steam + GameMode |
-| [`05-vpn.sh`](05-vpn.sh) | **VPN** | Windscribe client (GUI + CLI), Cloudflare WARP (CLI) |
+| [`05-vpn.sh`](05-vpn.sh) | **VPN** | Windscribe client (GUI + CLI) |
 | [`06-gemini-cli.sh`](06-gemini-cli.sh) | **AI CLI** | Node.js + Gemini CLI (AI coding agent in the terminal) |
-| [`07-fresh-editor.sh`](07-fresh-editor.sh) | **Editor** | Fresh terminal editor, fish in its terminal, set as `$EDITOR` |
 
 ## Quick start
 
@@ -38,9 +37,8 @@ chmod +x *.sh
 ./02-terminal.sh      # terminal power-up
 ./03-development.sh   # dev tools
 ./04-games.sh         # Steam
-./05-vpn.sh           # Windscribe + Cloudflare WARP
+./05-vpn.sh           # Windscribe
 ./06-gemini-cli.sh    # Node.js + Gemini CLI
-./07-fresh-editor.sh  # Fresh terminal editor
 ```
 
 Run them as your **normal user** (not with sudo) — each script calls `sudo`
@@ -82,7 +80,6 @@ Foundation for everything else. Not apps, but the setup they depend on:
 |---|---|
 | **Google Chrome** *(Flatpak)* | Web browser — set as the default |
 | **Telegram** *(Flatpak)* | Messenger |
-| **Teams for Linux** *(Flatpak)* | Unofficial MS Teams client |
 | **VLC** | Universal video player — set as the default for video |
 | **Audacious** | Lightweight audio player — set as the default for audio |
 | **GThumb** | Image viewer with light editing |
@@ -172,10 +169,8 @@ y                     # browse files, cd on exit
 | **mycli** | MySQL/MariaDB CLI with autocompletion + highlighting |
 | **pgcli** | PostgreSQL CLI with autocompletion + highlighting |
 | **net-tools** | Classic network utilities (`ifconfig`, `netstat`, …) |
-| **Wireshark** | Capture and analyze network traffic (your user can capture without root) |
 | **lazygit** | Terminal UI for git — stage/commit/branch/rebase/stash by keyboard. Run `lazygit` |
 | **lazydocker** | Terminal UI for Docker/compose — browse containers, tail logs, exec. Run `lazydocker` |
-| **VS Code** *(Flatpak)* | Code editor |
 | **DBeaver** *(Flatpak)* | Universal database GUI client |
 | **Bruno** *(Flatpak)* | Offline, git-friendly API client (REST/GraphQL) |
 | **PhpStorm** | PHP IDE, extracted to `/opt` — launch `/opt/PhpStorm-*/bin/phpstorm.sh` |
@@ -210,21 +205,10 @@ games.
 
 ## VPN (`05-vpn.sh`)
 
-Two clients for two different jobs:
-
-| Client | What it's for | Pick a country? | Interface |
-|---|---|---|---|
-| **Windscribe** | Change your exit country, kill switch, ad/tracker blocking | **Yes** — 60+ countries | GUI + `windscribe-cli` |
-| **Cloudflare WARP** | Encrypt traffic + DNS through the nearest Cloudflare edge | No | `warp-cli` only |
-
-They **can't run at the same time** — both claim the default route. Disconnect
-one before connecting the other.
-
-### Windscribe
-
-Official desktop client, GUI plus the `windscribe-cli` command; WireGuard and
-OpenVPN are bundled, nothing else to install. Log in once (GUI: Applications →
-Windscribe → *Login*), after that the CLI is usually faster:
+**Windscribe** — change your exit country (60+ countries), kill switch,
+ad/tracker blocking. Official desktop client, GUI plus the `windscribe-cli`
+command; WireGuard and OpenVPN are bundled, nothing else to install. Log in once
+(GUI: Applications → Windscribe → *Login*), after that the CLI is usually faster:
 
 ```bash
 windscribe-cli login
@@ -253,44 +237,13 @@ configured it** — no ports to open.
 Troubleshooting: if the app says it can't reach its background service, check
 `systemctl status windscribe-helper`.
 
-### Cloudflare WARP
-
-Installed from Cloudflare's own apt repo (signed, per Ubuntu codename), so
-`apt upgrade` keeps it current. No
-GUI on Linux — the `warp-svc` daemon plus `warp-cli`:
-
-```bash
-warp-cli registration new          # once, registers this device
-warp-cli connect
-warp-cli status
-warp-cli disconnect
-
-warp-cli mode warp                 # full tunnel (default)
-warp-cli mode doh                  # encrypt DNS only, traffic goes direct
-warp-cli mode warp+doh
-warp-cli tunnel protocol set MASQUE   # or WireGuard
-warp-cli dns families malware      # block malware domains at DNS level
-warp-cli registration license <KEY>   # activate WARP+
-```
-
-**You cannot choose a country.** WARP is anycast: you always dial the same
-address and routing lands you in the nearest WARP-enabled Cloudflare data center
-— sometimes not even the geographically closest one, since Cloudflare prioritizes
-reliability. Exit-point selection exists only in Zero Trust egress policies
-(paid, enterprise). Need a specific country → use Windscribe.
-
-Troubleshooting: `systemctl status warp-svc`.
-
 ### Where am I coming out?
 
 ```bash
 curl -s https://ipinfo.io/json | jq '.ip, .country, .city'
-curl -s https://www.cloudflare.com/cdn-cgi/trace | grep -E '^(colo|loc|warp)='
-# colo=WAW  loc=PL  warp=on   <- Cloudflare data center, exit country, WARP active
 ```
 
-(`jq` comes from [`02-terminal.sh`](02-terminal.sh); drop it and read the raw JSON
-if you skipped that group.)
+(`jq` comes from [`00-base.sh`](00-base.sh).)
 
 ### Prefer no proprietary client?
 
@@ -399,39 +352,6 @@ you actually have a key.
 
 ---
 
-## Editor (`07-fresh-editor.sh`)
-
-**Fresh** is a terminal text editor with ordinary keys (<kbd>Ctrl</kbd>+<kbd>S</kbd>,
-<kbd>Ctrl</kbd>+<kbd>C</kbd>/<kbd>V</kbd>, mouse, multiple cursors) — no modes to
-learn — plus a file explorer, LSP, git, splits and an integrated terminal.
-
-```bash
-fresh app.py          # open a file
-fresh .               # open the project (file explorer on the left)
-fresh -a              # daemon mode: Ctrl+Shift+D detaches, `fresh -a` reattaches
-```
-
-| Key | What it does |
-|---|---|
-| <kbd>Ctrl</kbd>+<kbd>P</kbd> | command palette — every command, searchable |
-| <kbd>Alt</kbd>+<kbd>`</kbd> | terminal in the bottom dock |
-| <kbd>Ctrl</kbd>+<kbd>Space</kbd> | terminal ↔ scrollback (scroll, search, copy output) |
-| <kbd>F9</kbd> | send *all* keys to the terminal (e.g. <kbd>Ctrl</kbd>+<kbd>P</kbd> to fish) |
-
-The integrated terminal runs **fish** with your prompt and aliases: the script
-sets `terminal.shell` in `~/.config/fresh/config.json` rather than relying on
-`$SHELL`, which is still `bash` when Fresh starts from a bash session or an IDE.
-Other settings in that file are kept.
-
-Fresh is also the default **`$EDITOR` / `$VISUAL`** in bash and fish, so `git
-commit`, `sudoedit` and `crontab -e` open it. Back to nano: delete
-`/etc/profile.d/fresh-editor.sh` and `/etc/fish/conf.d/fresh-editor.fish`.
-
-> **Updates:** Fresh has no apt repo — re-run `./07-fresh-editor.sh`; it only
-> downloads the `.deb` when GitHub has a newer release.
-
----
-
 ## What gets installed from where
 
 Nothing is downloaded and run blindly. In order of preference:
@@ -440,8 +360,7 @@ Nothing is downloaded and run blindly. In order of preference:
 |---|---|---|
 | **Ubuntu archive** (main, universe, multiverse) | most CLI tools and system packages, VLC, Steam, the NVIDIA driver | signed by Ubuntu, checked by apt |
 | **Flathub** (per-user) | GUI apps | signed Flatpak remote |
-| **Vendor repositories** | Cloudflare WARP | signed by the vendor (`signed-by` keyring), checked by apt |
-| **Upstream releases** | starship, yq, yazi, lazygit, lazydocker, Windscribe, Fresh, PhpStorm | the archive is installed only if its SHA-256 matches the checksum the release publishes (`checksums.txt`, a `.sha256` file, or the digest GitHub records) |
+| **Upstream releases** | starship, yq, yazi, lazygit, lazydocker, Windscribe, PhpStorm | the archive is installed only if its SHA-256 matches the checksum the release publishes (`checksums.txt`, a `.sha256` file, or the digest GitHub records) |
 | **extensions.gnome.org** | GNOME Shell extensions | downloaded over HTTPS from the official site; it publishes no checksums |
 | **npm** | Gemini CLI | the npm registry, into `~/.local` (no sudo) |
 

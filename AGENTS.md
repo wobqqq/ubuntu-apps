@@ -63,17 +63,17 @@ failure on one machine doesn't abort the script.
 
 - `apt-get install -y` — system and CLI tools (`apt-get`, not `apt`: its CLI is not
   stable for scripts). A package that asks a debconf question gets its answer
-  preseeded with `debconf-set-selections` (see Wireshark in `03-development.sh`).
+  preseeded with `debconf-set-selections`.
 - `flatpak install -y --user flathub` — GUI apps (no root, no password prompt)
 - GitHub release binary into `/usr/local/bin` — only when Ubuntu has no package,
   ships a different tool under the name, or lags far behind
-  (lazygit, lazydocker, starship, yq, yazi). A vendor `.deb` from a release
-  (Windscribe, Fresh) follows the same pattern, then `sudo apt-get install -y ./file.deb`. Pattern: `github_latest_tag`, then
+  (lazygit, lazydocker, starship, yq, yazi). Pattern: `github_latest_tag`, then
   `download_verified` into the script's `$work` dir (a `mktemp -d` removed by an
   `EXIT` trap), then `sudo install`. **Every binary is checked against the SHA-256
   its release publishes** (`checksums.txt`, a `.sha256` file, or the digest GitHub
   records for the asset) and refused on a mismatch or a missing checksum — never
-  `curl | sh`, never an unchecked download.
+  `curl | sh`, never an unchecked download. A vendor `.deb` from a release
+  (Windscribe) follows the same pattern, then `sudo apt-get install -y` on the file.
 - `npm install -g` with the prefix moved to `~/.local` (`06-gemini-cli.sh`), so
   global installs never need sudo and never leave root-owned files in `~/.npm`.
 
@@ -101,16 +101,15 @@ pair — `/etc/bash.bashrc.d/<tool>.sh` guarded by `case $- in *i*)` and
 `/etc/fish/conf.d/<tool>.fish` guarded by `status is-interactive; and command -q`.
 Not `/etc/profile.d`: Ubuntu's bash reads it only in login shells, and a GNOME
 terminal starts a non-login one; `02-terminal.sh` makes `/etc/bash.bashrc` source
-`/etc/bash.bashrc.d`. Environment variables every process needs (`$EDITOR` in
-`07-fresh-editor.sh`) still go to `/etc/profile.d`. Adding a shell tool means
+`/etc/bash.bashrc.d`. Environment variables every process needs belong in
+`/etc/profile.d`. Adding a shell tool means
 writing both files, system-wide, not touching dotfiles.
 
 ## Comments and docs
 
 Comments explain **why**, not what: why `ubuntu-restricted-extras` is skipped,
 why Windscribe comes from GitHub and not windscribe.com, why 125% scaling plus 1.2
-font scaling instead of 150%, why Cloudflare's per-codename repo can 404 after an
-Ubuntu upgrade. Keep them in **English** regardless of the language of the conversation, and few:
+font scaling instead of 150%, why Ubuntu's `yq` package is skipped. Keep them in **English** regardless of the language of the conversation, and few:
 the code says what, a comment says why.
 
 `README.md` (and `GEMINI.md`'s table) is the user-facing documentation and must stay in sync with the
