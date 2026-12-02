@@ -19,14 +19,14 @@ services:
     image: bats/bats:latest
     profiles: [checks]
 
-  fedora:
+  ubuntu:
     <<: *repo
-    image: fedora:latest
+    image: ubuntu:26.04
     profiles: [checks]
 
   tools:
     <<: *repo
-    image: fedora-apps-tools:latest
+    image: ubuntu-apps-tools:latest
     build:
       context: docker/tools
     environment:

@@ -8,17 +8,18 @@
 # Authentication is deliberately NOT scripted — you paste an API key on first
 # run. Where to get one and how to drive the CLI: see the README.
 #
-# Needs no other script; only dnf and a PATH that includes ~/.local/bin.
+# Needs no other script; only apt and a PATH that includes ~/.local/bin (Ubuntu's
+# default ~/.profile adds it at login once the directory exists).
 #
 #   ./06-gemini-cli.sh
 
 set -euo pipefail
 sudo -v
 
-# --- Node.js + npm from the Fedora repos ---
-# Fedora ships Node 22, comfortably above the 20 minimum. npm installs on Node
-# 18 too, but the resulting binary crashes on first launch.
-sudo dnf install -y nodejs npm
+# --- Node.js + npm from the Ubuntu repos ---
+# Ubuntu 26.04 ships Node 22, comfortably above the 20 minimum. npm installs on
+# Node 18 too, but the resulting binary crashes on first launch.
+sudo apt-get install -y nodejs npm
 
 node_major=$(node -p 'process.versions.node.split(".")[0]')
 if (( node_major < 20 )); then

@@ -17,10 +17,6 @@ need() {  # label, value
   if [[ -n "$2" ]]; then echo "ok    $1"; else echo "FAIL  $1"; failed=1; fi
 }
 
-fedora=$(curl -fsSL https://fedoraproject.org/releases.json \
-  | jq -r '[.[] | select(.variant == "Workstation" and (.version | test("^[0-9]+$"))) | .version | tonumber] | max')
-check "RPM Fusion free (Fedora $fedora)" "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-${fedora}.noarch.rpm"
-check "RPM Fusion nonfree (Fedora $fedora)" "https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-${fedora}.noarch.rpm"
 check "Flathub remote" https://flathub.org/repo/flathub.flatpakrepo
 while read -r app; do
   check "Flathub $app" "https://flathub.org/api/v2/appstream/$app"
@@ -33,6 +29,11 @@ done
 base=https://github.com/starship/starship/releases/latest/download
 check "starship" "$base/starship-x86_64-unknown-linux-musl.tar.gz"
 check "starship checksum" "$base/starship-x86_64-unknown-linux-musl.tar.gz.sha256"
+
+tag=$(github_latest_tag mikefarah/yq || true)
+need "yq latest release" "$tag"
+check "yq $tag" "https://github.com/mikefarah/yq/releases/download/$tag/yq_linux_amd64"
+need "yq $tag checksum" "$(github_asset_sha256 mikefarah/yq "$tag" yq_linux_amd64 || true)"
 
 tag=$(github_latest_tag sxyazi/yazi || true)
 need "yazi latest release" "$tag"
@@ -48,18 +49,20 @@ for spec in 'jesseduffield/lazygit lazygit_{version}_linux_x86_64.tar.gz' 'jesse
   need "$asset checksum" "$(curl -fsSL "https://github.com/$repo/releases/download/$tag/checksums.txt" | checksum_for "$asset" || true)"
 done
 
-tag=$(github_latest_tag sinelaw/fresh || true)
-need "fresh latest release" "$tag"
-rpm="fresh-editor-${tag#v}-1.x86_64.rpm"
-check "$rpm" "https://github.com/sinelaw/fresh/releases/download/$tag/$rpm"
-need "$rpm checksum" "$(curl -fsSL "https://github.com/sinelaw/fresh/releases/download/$tag/$rpm.sha256" | checksum_for "$rpm" || true)"
-
 release=$(curl -fsSL "https://data.services.jetbrains.com/products/releases?code=PS&latest=true&type=release")
 check "PhpStorm" "$(jq -r '.PS[0].downloads.linux.link' <<<"$release")"
 check "PhpStorm checksum" "$(jq -r '.PS[0].downloads.linux.checksumLink' <<<"$release")"
 
-check "Windscribe signing key" https://windscribe.com/windscribe_linux_signing_key.pub
-check "Windscribe RPM" https://windscribe.com/install/desktop/linux_rpm_x64
-check "Cloudflare WARP repository" https://pkg.cloudflareclient.com/cloudflare-warp-ascii.repo
+tag=$(github_latest_tag Windscribe/Desktop-App || true)
+need "Windscribe latest release" "$tag"
+deb="windscribe_${tag#v}_amd64.deb"
+check "$deb" "https://github.com/Windscribe/Desktop-App/releases/download/$tag/$deb"
+need "$deb checksum" "$(github_asset_sha256 Windscribe/Desktop-App "$tag" "$deb" || true)"
+
+base=https://downloads.claude.ai/claude-code-releases
+version=$(curl -fsSL "$base/stable" || true)
+need "Claude Code stable version" "$(grep -E '^[0-9]+\.[0-9]+\.[0-9]+' <<<"$version" || true)"
+need "Claude Code $version checksum" "$(curl -fsSL "$base/$version/manifest.json" | jq -r '.platforms["linux-x64"].checksum // empty' | grep -E '^[0-9a-f]{64}$' || true)"
+check "Claude Code $version" "$base/$version/linux-x64/claude"
 
 exit "$failed"

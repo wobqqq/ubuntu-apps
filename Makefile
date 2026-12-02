@@ -17,6 +17,6 @@ links:
 	$(RUN) tools tools/check-links.sh
 
 packages:
-	$(RUN) fedora tools/check-packages.sh
+	$(RUN) ubuntu tools/check-packages.sh
 
 ready: lint test

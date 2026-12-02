@@ -4,7 +4,7 @@
 # Browser, chat, media players, image tools, files, password manager, screenshots.
 # Also sets sensible default apps and puts Flameshot on the PrintScreen key.
 #
-# Needs RPM Fusion + Flathub — run ./00-base.sh first.
+# Needs universe/multiverse + Flathub — run ./00-base.sh first.
 #
 #   ./01-everyday.sh
 
@@ -12,18 +12,18 @@ set -euo pipefail
 source "$(dirname "$0")/lib/common.sh"
 sudo -v
 
-# --- Apps from the Fedora / RPM Fusion repos ---
-sudo dnf install -y \
-  vlc audacious \
+# --- Apps from the Ubuntu repos ---
+# pipewire-alsa is what VLC's ALSA output (set below) plays through.
+sudo apt-get install -y \
+  vlc audacious pipewire-alsa \
   gthumb gimp xournalpp \
-  keepassxc filezilla transmission \
+  keepassxc filezilla transmission-gtk \
   flameshot
 
 # --- Apps from Flathub (per-user, no password prompts) ---
 flatpak install -y --user flathub \
   com.google.Chrome \
   org.telegram.desktop \
-  com.github.IsmaelMartinez.teams_for_linux \
   org.gnome.gitlab.somas.Apostrophe
 
 # --- Default applications (browser + media players) ---

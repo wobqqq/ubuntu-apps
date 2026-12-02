@@ -2,11 +2,10 @@
 #
 # 03-development.sh — backend / web development tools.
 #
-# CLI tools (httpie, database clients, packet capture), the git/docker terminal
-# UIs (lazygit, lazydocker), GUI editors and clients (VS Code, DBeaver, Bruno),
-# and PhpStorm.
+# CLI tools (httpie, net-tools), the git/docker terminal UIs (lazygit,
+# lazydocker), GUI clients (DBeaver, Bruno), and PhpStorm.
 #
-# Needs RPM Fusion + Flathub — run ./00-base.sh first.
+# Needs universe + Flathub — run ./00-base.sh first. yq comes from ./02-terminal.sh.
 #
 #   ./03-development.sh
 
@@ -17,23 +16,18 @@ sudo -v
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
-# --- CLI development tools from the Fedora repos ---
-sudo dnf install -y \
-  jq yq httpie \
-  mycli pgcli \
-  net-tools \
-  wireshark
-
-# Let your user capture packets in Wireshark without root (takes effect next login).
-sudo usermod -aG wireshark "$USER" || true
+# --- CLI development tools from the Ubuntu repos ---
+sudo apt-get install -y \
+  jq httpie \
+  net-tools
 
 # --- GUI development apps from Flathub ---
 flatpak install -y --user flathub \
-  com.visualstudio.code \
   io.dbeaver.DBeaverCommunity \
   com.usebruno.Bruno
 
-# --- lazygit and lazydocker: terminal UIs for git and Docker (not in the Fedora repos) ---
+# --- lazygit and lazydocker: terminal UIs for git and Docker (from their releases) ---
+# lazydocker is not in the Ubuntu repos, and Ubuntu's lazygit lags months behind upstream.
 # Each release publishes checksums.txt; the archive is installed only if it matches.
 install_release_binary() {  # repo, binary, asset name with {version}
   local repo=$1 binary=$2 pattern=$3 tag asset base
@@ -66,4 +60,4 @@ fi
 # line if you don't run PHP in Docker.
 sudo ufw allow from 172.16.0.0/12 to any port 9003 proto tcp || true
 
-echo "Development tools installed. Log out and back in for Wireshark capture permissions."
+echo "Development tools installed."

@@ -3,10 +3,10 @@
 # 02-terminal.sh — a nicer, more powerful terminal.
 #
 # Installs fish, the Ptyxis terminal, the Starship prompt, a set of modern CLI
-# tools (ripgrep, fzf, bat, fd, eza, zoxide, direnv, btop, tmux, ...) and the yazi
-# file manager. Wires everything into bash and fish so it works in every shell.
+# tools (ripgrep, fzf, bat, fd, eza, zoxide, direnv, btop, tmux, yq, ...) and the
+# yazi file manager. Wires everything into bash and fish so it works in every shell.
 #
-# Needs the Fedora repos — run ./00-base.sh first.
+# Needs universe — run ./00-base.sh first.
 #
 #   ./02-terminal.sh
 
@@ -17,16 +17,31 @@ sudo -v
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
-# --- Shell, terminal and modern CLI tools from the Fedora repos ---
-sudo dnf install -y \
+# --- Shell, terminal and modern CLI tools from the Ubuntu repos ---
+sudo apt-get install -y \
   fish ptyxis \
   btop tmux ncdu \
   ripgrep fzf bat fd-find glow \
   eza zoxide direnv \
-  jq yq \
-  poppler-utils ImageMagick 7zip chafa
-# jq/yq + the poppler/ImageMagick/7zip/chafa group are also yazi's preview and
+  jq \
+  poppler-utils imagemagick 7zip chafa
+# jq/yq + the poppler/imagemagick/7zip/chafa group are also yazi's preview and
 # extract dependencies (JSON/YAML, PDF, images, archives).
+
+# Debian renames two binaries to dodge older packages that took the names
+# (bat -> batcat, fd -> fdfind); link the usual names, which /usr/local/bin puts first.
+sudo ln -sf /usr/bin/batcat /usr/local/bin/bat
+sudo ln -sf /usr/bin/fdfind /usr/local/bin/fd
+
+# --- yq (the Go one, from its release) ---
+# Ubuntu's `yq` package is a different program — a Python jq wrapper with another
+# syntax — so take mikefarah/yq's binary, checked against the digest GitHub records.
+if ! command -v yq >/dev/null 2>&1 || [[ "$(yq --version 2>/dev/null)" != *mikefarah* ]]; then
+  YQ_VER=$(github_latest_tag mikefarah/yq)
+  download_verified "https://github.com/mikefarah/yq/releases/download/${YQ_VER}/yq_linux_amd64" \
+    "$work/yq" "$(github_asset_sha256 mikefarah/yq "$YQ_VER" yq_linux_amd64)"
+  sudo install -m755 "$work/yq" /usr/local/bin/yq
+fi
 
 # --- Make fish your default login shell ---
 FISH_BIN=$(command -v fish)
@@ -36,13 +51,15 @@ sudo chsh -s "$FISH_BIN" "$USER"
 # --- Make Ptyxis the default terminal, bound to Ctrl+Alt+T ---
 gsettings set org.gnome.desktop.default-applications.terminal exec 'ptyxis'  2>/dev/null || true
 gsettings set org.gnome.desktop.default-applications.terminal exec-arg '-x'  2>/dev/null || true
-sudo alternatives --install /usr/bin/x-terminal-emulator x-terminal-emulator /usr/bin/ptyxis 50 2>/dev/null || true
-sudo alternatives --set x-terminal-emulator /usr/bin/ptyxis 2>/dev/null || true
-# GNOME's built-in Ctrl+Alt+T is hard-wired to gnome-terminal, so add a custom
-# shortcut, keeping the ones you already have.
+sudo update-alternatives --install /usr/bin/x-terminal-emulator x-terminal-emulator /usr/bin/ptyxis 50 2>/dev/null || true
+sudo update-alternatives --set x-terminal-emulator /usr/bin/ptyxis 2>/dev/null || true
+# Ubuntu binds Ctrl+Alt+T to GNOME's built-in "launch terminal", which can still
+# open gnome-terminal on a system upgraded from an older release. Free the key,
+# then add a custom shortcut, keeping the ones you already have.
+gsettings set org.gnome.settings-daemon.plugins.media-keys terminal "[]" 2>/dev/null || true
 add_custom_keybinding ptyxis 'Ptyxis' 'ptyxis --new-window' '<Control><Alt>t'
 
-# --- Starship prompt (not in the Fedora repos: the official release binary) ---
+# --- Starship prompt (the official release binary, newer than Ubuntu's) ---
 # The same binary starship.rs/install.sh fetches, checked against the .sha256 the release publishes.
 if ! command -v starship >/dev/null 2>&1; then
   asset="starship-x86_64-unknown-linux-musl.tar.gz"
@@ -52,7 +69,7 @@ if ! command -v starship >/dev/null 2>&1; then
   sudo install -m755 "$work/starship" /usr/local/bin/starship
 fi
 
-# --- yazi file manager (not in the Fedora repos: the release binary) ---
+# --- yazi file manager (not in the Ubuntu repos: the release binary) ---
 # yazi publishes no checksum file; GitHub records a SHA-256 for every release asset.
 if ! command -v yazi >/dev/null 2>&1; then
   YAZI_VER=$(github_latest_tag sxyazi/yazi)
@@ -83,11 +100,17 @@ EOF
 fi
 
 # --- Wire everything into bash and fish, system-wide ---
-# bash reads /etc/profile.d/*.sh; fish auto-sources /etc/fish/conf.d/*.fish.
-sudo mkdir -p /etc/fish/conf.d
+# fish auto-sources /etc/fish/conf.d/*.fish. Ubuntu's bash reads /etc/profile.d
+# only in login shells, and a GNOME terminal starts a non-login one, so the bash
+# side goes to /etc/bash.bashrc.d, sourced from /etc/bash.bashrc — which every
+# interactive bash reads, login shells included (via /etc/profile).
+sudo mkdir -p /etc/fish/conf.d /etc/bash.bashrc.d
+# shellcheck disable=SC2016 # expanded by bash.bashrc, not here
+sudo_append_once /etc/bash.bashrc \
+  'for f in /etc/bash.bashrc.d/*.sh; do [ -r "$f" ] && . "$f"; done; unset f'
 
 # Starship prompt
-sudo tee /etc/profile.d/starship-prompt.sh >/dev/null <<'EOF'
+sudo tee /etc/bash.bashrc.d/starship-prompt.sh >/dev/null <<'EOF'
 case $- in *i*) command -v starship >/dev/null 2>&1 && eval "$(starship init bash)" ;; esac
 EOF
 sudo tee /etc/fish/conf.d/starship.fish >/dev/null <<'EOF'
@@ -95,15 +118,16 @@ status is-interactive; and command -q starship; and starship init fish | source
 EOF
 
 # zoxide — a smarter `cd` (adds `z <dir>` and `zi`; plain cd still works)
-sudo tee /etc/profile.d/zoxide.sh >/dev/null <<'EOF'
+sudo tee /etc/bash.bashrc.d/zoxide.sh >/dev/null <<'EOF'
 case $- in *i*) command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init bash)" ;; esac
 EOF
 sudo tee /etc/fish/conf.d/zoxide.fish >/dev/null <<'EOF'
 status is-interactive; and command -q zoxide; and zoxide init fish | source
 EOF
 
-# eza — a modern `ls` (aliased to ls/ll/la/lt)
-sudo tee /etc/profile.d/eza-aliases.sh >/dev/null <<'EOF'
+# eza — a modern `ls` (aliased to ls/ll/la/lt). In bash, Ubuntu's default
+# ~/.bashrc runs later and redefines ls/ll/la; delete those lines there to keep eza.
+sudo tee /etc/bash.bashrc.d/eza-aliases.sh >/dev/null <<'EOF'
 case $- in *i*)
   if command -v eza >/dev/null 2>&1; then
     alias ls='eza --group-directories-first'
@@ -123,7 +147,7 @@ end
 EOF
 
 # direnv — auto-loads a project's .envrc on cd in (run `direnv allow` once per project)
-sudo tee /etc/profile.d/direnv.sh >/dev/null <<'EOF'
+sudo tee /etc/bash.bashrc.d/direnv.sh >/dev/null <<'EOF'
 case $- in *i*) command -v direnv >/dev/null 2>&1 && eval "$(direnv hook bash)" ;; esac
 EOF
 sudo tee /etc/fish/conf.d/direnv.fish >/dev/null <<'EOF'
@@ -131,7 +155,7 @@ status is-interactive; and command -q direnv; and direnv hook fish | source
 EOF
 
 # yazi `y` wrapper — cd into the last dir you browsed on exit (plain `yazi` still works)
-sudo tee /etc/profile.d/yazi-wrapper.sh >/dev/null <<'EOF'
+sudo tee /etc/bash.bashrc.d/yazi-wrapper.sh >/dev/null <<'EOF'
 case $- in *i*)
   if command -v yazi >/dev/null 2>&1; then
     y() {

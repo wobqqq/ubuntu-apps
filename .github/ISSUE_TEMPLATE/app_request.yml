@@ -12,11 +12,11 @@ body:
     id: group
     attributes:
       label: Group
-      options: [Base, Everyday, Terminal, Development, Games, VPN, AI CLI, Other]
+      options: [Base, Everyday, Terminal, Development, Games, VPN, AI CLI, Claude Code, Other]
     validations:
       required: true
   - type: textarea
     id: source
     attributes:
       label: Where it comes from
-      description: Fedora repositories, RPM Fusion, Flathub, or an upstream release (with a checksum?).
+      description: Ubuntu repositories (main/universe/multiverse), Flathub, or an upstream release (with a checksum?).
