@@ -2,7 +2,7 @@
 #
 # 07-fresh-editor.sh — Fresh: a modern terminal text editor.
 #
-# Installs Fresh from its GitHub release RPM, makes its integrated terminal run
+# Installs Fresh from its GitHub release .deb, makes its integrated terminal run
 # fish, and sets it as $EDITOR / $VISUAL in bash and fish.
 #
 # Needs no other script; only curl and jq (./00-base.sh, ./02-terminal.sh).
@@ -17,15 +17,18 @@ sudo -v
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
-# --- Fresh from the GitHub release RPM (not in the Fedora repos) ---
-# No dnf repo, so `dnf upgrade` never updates it — re-running this script does.
-# The RPM is downloaded only when GitHub has a version newer than the installed one.
+# --- Fresh from the GitHub release .deb (not in the Ubuntu repos) ---
+# No apt repo, so `apt upgrade` never updates it — re-running this script does.
+# The .deb is downloaded only when GitHub has a version newer than the installed one
+# (the installed version carries a Debian revision: 0.5.10-1 for tag v0.5.10).
 tag=$(github_latest_tag sinelaw/fresh)
-if [[ "$(rpm -q --qf '%{VERSION}' fresh-editor 2>/dev/null || true)" != "${tag#v}" ]]; then
-  rpm="fresh-editor-${tag#v}-1.x86_64.rpm"
-  url="https://github.com/sinelaw/fresh/releases/download/${tag}/${rpm}"
-  download_verified "$url" "$work/$rpm" "$(curl -fsSL "$url.sha256" | checksum_for "$rpm")"
-  sudo dnf install -y "$work/$rpm"
+if [[ "$(deb_version fresh-editor)" != "${tag#v}"-* ]]; then
+  deb="fresh-editor_${tag#v}-1_amd64.deb"
+  url="https://github.com/sinelaw/fresh/releases/download/${tag}/${deb}"
+  download_verified "$url" "$work/$deb" "$(curl -fsSL "$url.sha256" | checksum_for "$deb")"
+  # apt runs as the _apt user, which cannot read a file in a mode-700 mktemp dir.
+  chmod 755 "$work" && chmod 644 "$work/$deb"
+  sudo apt-get install -y "$work/$deb"
 fi
 
 # --- Integrated terminal runs fish ---
@@ -46,8 +49,9 @@ fi
 
 # --- Fresh as the default editor, in bash and fish ---
 # Not guarded by "interactive" like the other shell integrations: git, sudoedit
-# and crontab read $EDITOR from non-interactive shells too. Fedora's
-# nano-default-editor files only fill in an empty EDITOR, so these win.
+# and crontab read $EDITOR from non-interactive shells too. Ubuntu's
+# sensible-editor checks $VISUAL and $EDITOR before the `editor` alternative
+# (nano), so these win.
 sudo mkdir -p /etc/fish/conf.d
 sudo tee /etc/profile.d/fresh-editor.sh >/dev/null <<'EOF'
 if command -v fresh >/dev/null 2>&1; then
@@ -62,7 +66,7 @@ end
 EOF
 
 echo
-echo "Installed: Fresh $(rpm -q --qf '%{VERSION}' fresh-editor 2>/dev/null || echo '?')"
+echo "Installed: Fresh $(deb_version fresh-editor)"
 echo
 echo "  fresh file.txt       # open a file"
 echo "  fresh .              # open a directory (file explorer on the left)"

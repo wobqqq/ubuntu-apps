@@ -1,22 +1,24 @@
-# fedora-apps
+# ubuntu-apps
 
-[![CI](https://github.com/wobqqq/fedora-apps/actions/workflows/ci.yml/badge.svg)](https://github.com/wobqqq/fedora-apps/actions/workflows/ci.yml)
-[![Download links](https://github.com/wobqqq/fedora-apps/actions/workflows/links.yml/badge.svg)](https://github.com/wobqqq/fedora-apps/actions/workflows/links.yml)
-[![Fedora](https://img.shields.io/badge/Fedora-Workstation%20(GNOME)-51a2da?logo=fedora&logoColor=white)](https://fedoraproject.org/workstation/)
+[![CI](https://github.com/wobqqq/ubuntu-apps/actions/workflows/ci.yml/badge.svg)](https://github.com/wobqqq/ubuntu-apps/actions/workflows/ci.yml)
+[![Download links](https://github.com/wobqqq/ubuntu-apps/actions/workflows/links.yml/badge.svg)](https://github.com/wobqqq/ubuntu-apps/actions/workflows/links.yml)
+[![Ubuntu](https://img.shields.io/badge/Ubuntu-26.04%20LTS-E95420?logo=ubuntu&logoColor=white)](https://ubuntu.com/desktop)
 [![ShellCheck](https://img.shields.io/badge/ShellCheck-clean-brightgreen)](Makefile)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Post-install app setup for a fresh **Fedora Workstation (GNOME)**, tuned for a
-backend developer's machine.
+Post-install app setup for a fresh **Ubuntu 26.04 LTS Desktop (GNOME)**, tuned
+for a backend developer's machine. The Ubuntu port of
+[fedora-apps](https://github.com/wobqqq/fedora-apps): the same groups, apps and
+conventions, with apt in place of dnf.
 
 Instead of one giant script, the setup is split into small, **readable scripts you
 can run — or just copy-paste from — one group at a time**:
 
 | Script | Group | What it installs |
 |---|---|---|
-| [`00-base.sh`](00-base.sh) | **Base** (run first) | RPM Fusion, Flathub, system upgrade, core utils, firewall, SSH key, desktop tweaks |
+| [`00-base.sh`](00-base.sh) | **Base** (run first) | universe/multiverse, Flathub, system upgrade, codecs, core utils, firewall, SSH key, desktop tweaks |
 | [`01-everyday.sh`](01-everyday.sh) | **Everyday** | Browser, chat, media players, image tools, files, password manager, screenshots |
-| [`02-terminal.sh`](02-terminal.sh) | **Terminal** | fish, Ptyxis, Starship, modern CLI tools, yazi file manager |
+| [`02-terminal.sh`](02-terminal.sh) | **Terminal** | fish, Ptyxis, Starship, modern CLI tools, yq, yazi file manager |
 | [`03-development.sh`](03-development.sh) | **Development** | HTTP/DB clients, lazygit/lazydocker, VS Code, DBeaver, Bruno, PhpStorm |
 | [`04-games.sh`](04-games.sh) | **Games** | Steam + GameMode |
 | [`05-vpn.sh`](05-vpn.sh) | **VPN** | Windscribe client (GUI + CLI), Cloudflare WARP (CLI) |
@@ -26,7 +28,7 @@ can run — or just copy-paste from — one group at a time**:
 ## Quick start
 
 Clone the repo on a fresh system and run the groups you want. **Run `00-base.sh`
-first** — the rest assume RPM Fusion and Flathub are enabled.
+first** — the rest assume universe/multiverse and Flathub are enabled.
 
 ```bash
 chmod +x *.sh
@@ -54,20 +56,23 @@ itself when it needs to. Every script is independent and safe to re-run.
 
 Foundation for everything else. Not apps, but the setup they depend on:
 
-- **RPM Fusion** (free + nonfree) — needed for VLC, Steam, unrar, full ffmpeg
-- **Full system upgrade** and removal of preinstalled bloat (`chromium`, `thunderbird`)
-- **Full ffmpeg** — swaps Fedora's stripped `ffmpeg-free` for full codecs
-- **Core utilities** — `wget curl git make`, `zip unzip unrar`, `openssh-clients`
-- **Flathub** remote for Flatpak apps
-- **Firewall** — switches from `firewalld` to the simpler **ufw** and enables it
+- **universe + multiverse** — needed for VLC, Steam, unrar and most CLI tools
+- **Full system upgrade** and removal of the preinstalled Thunderbird snap
+- **Codecs** — `ffmpeg` (already the full build on Ubuntu) + `ubuntu-restricted-addons`
+  (GStreamer codecs; `ubuntu-restricted-extras` is skipped — it stops on the MS fonts EULA)
+- **Core utilities** — `wget curl git make jq`, `zip unzip unrar`, `openssh-client`
+- **Flathub** remote for Flatpak apps (Ubuntu ships none; App Center does not show
+  Flatpaks — update them with `flatpak update`)
+- **Firewall** — Ubuntu ships **ufw** turned off; the script enables it
 - **SSH key** — generates an ed25519 key (never overwrites an existing one)
 - **HiDPI scaling** — fractional scaling + 1.2 font scaling for the laptop panel
 - **GNOME Shell extensions** — installed from extensions.gnome.org (active after the next login):
   - **Clipboard Indicator** — clipboard history in the top bar (Wayland-friendly)
-  - **AppIndicator Support** — legacy system-tray / status icons
   - **Wallpaper Slideshow** — rotate the desktop wallpaper on a timer
   - **Lock Screen Extension** — customize the lock screen
   - **Unblank** — keep the screen on / readable while locked
+
+  AppIndicator Support is not installed: Ubuntu builds it in.
 
 ---
 
@@ -117,8 +122,8 @@ The biggest group — turns the terminal into a comfortable place to work.
 | Tool | Replaces | Example |
 |---|---|---|
 | **ripgrep** (`rg`) | grep | `rg "TODO" --type php` |
-| **fd** (`fd-find`) | find | `fd -e log` — find all `.log` files |
-| **bat** | cat | `bat app.py` — syntax highlighting + line numbers |
+| **fd** (`fd-find`) | find | `fd -e log` — find all `.log` files (Ubuntu names it `fdfind`; the script links `fd`) |
+| **bat** | cat | `bat app.py` — syntax highlighting + line numbers (Ubuntu names it `batcat`; the script links `bat`) |
 | **eza** | ls | aliased to `ls` / `ll` / `la` / `lt` (tree) |
 | **zoxide** | cd | `z proj` jumps to your most-used "proj" dir; `zi` picks interactively |
 | **fzf** | — | fuzzy finder: `vim $(fzf)`, or <kbd>Ctrl</kbd>+<kbd>R</kbd> for history |
@@ -127,8 +132,15 @@ The biggest group — turns the terminal into a comfortable place to work.
 | **ncdu** | du | `ncdu /` — find what's eating disk space |
 | **tmux** | — | terminal multiplexer; sessions survive SSH drops |
 | **jq** | — | `curl … | jq .` — pretty-print & query JSON |
-| **yq** | — | `yq . docker-compose.yml` — same, for YAML |
+| **yq** | — | `yq . docker-compose.yml` — same, for YAML (mikefarah's Go `yq` from its release: Ubuntu's `yq` package is a different tool) |
 | **direnv** | — | auto-loads a project's `.envrc` on `cd` in (run `direnv allow` once) |
+
+### Shell integration
+
+fish reads `/etc/fish/conf.d`. Ubuntu's bash reads `/etc/profile.d` only in login
+shells, so the bash side lives in `/etc/bash.bashrc.d/*.sh`, sourced by one line the
+script appends to `/etc/bash.bashrc`. Ubuntu's default `~/.bashrc` runs after it and
+redefines `ls` / `ll` / `la` — delete those aliases there to get eza's in bash.
 
 ### yazi — terminal file manager
 `yazi` is a fast three-pane file manager with live previews and vim keys.
@@ -182,7 +194,8 @@ lazydocker                                                 # inspect running con
 
 ## Games (`04-games.sh`)
 
-Installs **Steam** and **GameMode**. Useful Steam launch options (per game →
+Installs **Steam** (`steam-installer` from multiverse, with the i386 architecture
+it needs) and **GameMode**. Useful Steam launch options (per game →
 Properties → Launch Options):
 
 ```bash
@@ -231,17 +244,19 @@ firewall on|off` (kill switch).
 The client keeps its own firewall rules, so **ufw stays exactly as `00-base.sh`
 configured it** — no ports to open.
 
-> **Updates:** Windscribe publishes no dnf repo — the script downloads the RPM
-> straight from windscribe.com, and `dnf upgrade` won't touch it. Just re-run
-> `./05-vpn.sh` when a new version comes out; the download URL always points at
-> the latest build.
+> **Updates:** Windscribe publishes no apt repo — the script downloads the `.deb`
+> from the latest [GitHub release](https://github.com/Windscribe/Desktop-App/releases)
+> (checked against the SHA-256 GitHub records), and `apt upgrade` won't touch it.
+> Re-run `./05-vpn.sh` when a new version comes out; it only downloads when the
+> release is newer than what is installed.
 
 Troubleshooting: if the app says it can't reach its background service, check
 `systemctl status windscribe-helper`.
 
 ### Cloudflare WARP
 
-Installed from Cloudflare's own dnf repo, so `dnf upgrade` keeps it current. No
+Installed from Cloudflare's own apt repo (signed, per Ubuntu codename), so
+`apt upgrade` keeps it current. No
 GUI on Linux — the `warp-svc` daemon plus `warp-cli`:
 
 ```bash
@@ -331,7 +346,7 @@ Free-tier quota is per model, so pick the right one with `/model`:
 ### Using it
 
 ```bash
-cd ~/Projects/fedora-apps
+cd ~/Projects/ubuntu-apps
 gemini                      # start a session in this directory
 gemini -p "list every package these scripts install"   # one-shot, no UI
 ```
@@ -343,7 +358,7 @@ your confirmation.
 | Input | What it does |
 |---|---|
 | `@README.md` | pull a specific file into context (Tab completes paths) |
-| `!dnf list installed` | run a shell command directly; bare `!` toggles shell mode |
+| `!apt list --installed` | run a shell command directly; bare `!` toggles shell mode |
 | `/help` | list all commands |
 | `/auth` | switch authentication method |
 | `/model` | switch model (use this to stay on Flash) |
@@ -359,14 +374,14 @@ Drop a `GEMINI.md` in the repo root and it's loaded automatically on every run i
 that directory — the cheapest way to stop the agent guessing your conventions:
 
 ```markdown
-# fedora-apps
+# ubuntu-apps
 
-Numbered bash scripts that set up a fresh Fedora Workstation, run in order.
+Numbered bash scripts that set up a fresh Ubuntu Desktop, run in order.
 
 Rules:
 - bash with `set -euo pipefail`, comments in English
 - everything idempotent: re-running must not break the system
-- dnf for CLI tools, `flatpak --user` for GUI apps
+- apt for CLI tools, `flatpak --user` for GUI apps
 ```
 
 The CLI also asks whether to **trust the folder** on first run in a new
@@ -412,8 +427,8 @@ Fresh is also the default **`$EDITOR` / `$VISUAL`** in bash and fish, so `git
 commit`, `sudoedit` and `crontab -e` open it. Back to nano: delete
 `/etc/profile.d/fresh-editor.sh` and `/etc/fish/conf.d/fresh-editor.fish`.
 
-> **Updates:** Fresh has no dnf repo — re-run `./07-fresh-editor.sh`; it only
-> downloads the RPM when GitHub has a newer release.
+> **Updates:** Fresh has no apt repo — re-run `./07-fresh-editor.sh`; it only
+> downloads the `.deb` when GitHub has a newer release.
 
 ---
 
@@ -423,12 +438,10 @@ Nothing is downloaded and run blindly. In order of preference:
 
 | Source | Used for | Trust |
 |---|---|---|
-| **Fedora repositories** | most CLI tools and system packages | signed by Fedora, checked by dnf |
-| **RPM Fusion** (free + nonfree) | VLC, Steam, unrar, full ffmpeg, the NVIDIA driver | signed by RPM Fusion; its release packages come from its own mirrors over HTTPS |
+| **Ubuntu archive** (main, universe, multiverse) | most CLI tools and system packages, VLC, Steam, the NVIDIA driver | signed by Ubuntu, checked by apt |
 | **Flathub** (per-user) | GUI apps | signed Flatpak remote |
-| **Vendor repositories** | Cloudflare WARP | signed by the vendor, checked by dnf |
-| **Vendor packages** | Windscribe | the package signature is checked against Windscribe's key before dnf installs it |
-| **Upstream releases** | starship, yazi, lazygit, lazydocker, Fresh, PhpStorm | the archive is installed only if its SHA-256 matches the checksum the release publishes (`checksums.txt`, a `.sha256` file, or the digest GitHub records) |
+| **Vendor repositories** | Cloudflare WARP | signed by the vendor (`signed-by` keyring), checked by apt |
+| **Upstream releases** | starship, yq, yazi, lazygit, lazydocker, Windscribe, Fresh, PhpStorm | the archive is installed only if its SHA-256 matches the checksum the release publishes (`checksums.txt`, a `.sha256` file, or the digest GitHub records) |
 | **extensions.gnome.org** | GNOME Shell extensions | downloaded over HTTPS from the official site; it publishes no checksums |
 | **npm** | Gemini CLI | the npm registry, into `~/.local` (no sudo) |
 
@@ -441,7 +454,7 @@ The scripts are checked on every change, in Docker (the host needs only Docker w
 ```bash
 make lint       # ShellCheck + bash -n on every script
 make test       # Bats tests of the shared helpers and the package lists
-make packages   # every dnf package still exists on the latest Fedora (with RPM Fusion)
+make packages   # every apt package still exists on Ubuntu 26.04 (universe, multiverse, i386)
 make links      # every download, and the checksum it is verified against, still resolves
 ```
 
@@ -449,7 +462,7 @@ make links      # every download, and the checksum it is verified against, still
 
 ## Requirements
 
-- Fedora Workstation (GNOME) — a fresh install
+- Ubuntu 26.04 LTS Desktop (GNOME) — a fresh install
 - Internet access and sudo privileges
 
 ## License

@@ -91,3 +91,18 @@ set_config_line() {
     printf '%s=%s\n' "$key" "$value" >> "$file"
   fi
 }
+
+# Append LINE to a root-owned FILE (through sudo) unless the exact line is already there.
+#   sudo_append_once /etc/bash.bashrc 'for f in /etc/bash.bashrc.d/*.sh; do …; done'
+sudo_append_once() {
+  local file=$1 line=$2
+  sudo grep -qxF -- "$line" "$file" 2>/dev/null && return 0
+  printf '%s\n' "$line" | sudo tee -a "$file" >/dev/null
+}
+
+# Print the installed version of a .deb package, or nothing when it is not installed.
+#   deb_version windscribe   ->  2.25.8
+deb_version() {
+  # shellcheck disable=SC2016 # ${Version} is dpkg-query's format, not a shell expansion
+  dpkg-query -W -f '${Version}' "$1" 2>/dev/null || true
+}

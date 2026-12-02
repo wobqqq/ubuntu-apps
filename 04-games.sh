@@ -1,18 +1,24 @@
 #!/usr/bin/env bash
 #
-# 04-games.sh — gaming on Fedora.
+# 04-games.sh — gaming on Ubuntu.
 #
-# Installs Steam (from RPM Fusion nonfree) and GameMode, which applies on-demand
+# Installs Steam (from multiverse) and GameMode, which applies on-demand
 # performance tuning (CPU governor, etc.) while a game runs.
 #
-# Needs RPM Fusion — run ./00-base.sh first.
+# Needs multiverse — run ./00-base.sh first.
 #
 #   ./04-games.sh
 
 set -euo pipefail
 sudo -v
 
-sudo dnf install -y steam gamemode
+# Steam is still a 32-bit program: it needs the i386 architecture enabled
+# (a no-op when it already is).
+sudo dpkg --add-architecture i386
+sudo apt-get update
+# steam-installer only shows debconf notes (e.g. about 32-bit NVIDIA libraries);
+# noninteractive logs them instead of stopping on them.
+sudo DEBIAN_FRONTEND=noninteractive apt-get install -y steam-installer gamemode
 
 echo "Steam installed."
 echo

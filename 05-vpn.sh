@@ -9,56 +9,55 @@
 #
 # They can't run at the same time — both claim the default route.
 #
-# Needs no other script; only curl (installed by ./00-base.sh).
+# Needs no other script; only curl and jq (installed by ./00-base.sh).
 #
 #   ./05-vpn.sh
 
 set -euo pipefail
+source "$(dirname "$0")/lib/common.sh"
 sudo -v
 
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+
 # =============================================================================
-# Windscribe (official RPM, no dnf repo)
+# Windscribe (the .deb from its GitHub release, no apt repo)
 # =============================================================================
 
-# --- Signing key (without it dnf warns the package signature is unknown) ---
-sudo rpm --import https://windscribe.com/windscribe_linux_signing_key.pub
-
-# --- Download the current release ---
-# This URL always redirects to the latest build. The redirect target is a plain
-# file URL that dnf5 refuses to install from, hence curl first, dnf second.
-tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"' EXIT
-curl -fL --progress-bar -o "$tmp/windscribe.rpm" \
-  https://windscribe.com/install/desktop/linux_rpm_x64
-
-# --- Check the package signature against the key imported above ---
-# dnf does not check the signature of a local file by default.
-if ! rpm --checksig "$tmp/windscribe.rpm" | grep 'signatures OK' >/dev/null; then
-  echo "The Windscribe package is not signed by the key imported above — refusing to install it." >&2
-  exit 1
+# --- Download the current release, checked against the digest GitHub records ---
+# windscribe.com's "latest" download links now answer with a web page, not the
+# package; the GitHub releases of Windscribe/Desktop-App carry the same build.
+tag=$(github_latest_tag Windscribe/Desktop-App)
+deb="windscribe_${tag#v}_amd64.deb"
+if [[ "$(deb_version windscribe)" != "${tag#v}" ]]; then
+  download_verified "https://github.com/Windscribe/Desktop-App/releases/download/${tag}/${deb}" \
+    "$work/$deb" "$(github_asset_sha256 Windscribe/Desktop-App "$tag" "$deb")"
+  # --- Install (apt pulls in the Qt / network dependencies) ---
+  # apt runs as the _apt user, which cannot read a file in a mode-700 mktemp dir.
+  chmod 755 "$work" && chmod 644 "$work/$deb"
+  sudo apt-get install -y "$work/$deb"
 fi
 
-# --- Install (dnf pulls in the Qt / network dependencies) ---
-# Safe to re-run: if the same version is already installed dnf just says so.
-sudo dnf install -y "$tmp/windscribe.rpm"
-
 # =============================================================================
-# Cloudflare WARP (real dnf repo — updates come with `dnf upgrade`)
+# Cloudflare WARP (real apt repo — updates come with `apt upgrade`)
 # =============================================================================
 
-# The .repo file Cloudflare ships uses baseurl=.../rpm/$releasever, i.e. the
-# Fedora release number. If a Fedora upgrade lands before Cloudflare publishes
-# packages for it, this repo 404s — replace $releasever in the file below with
-# the last working number (or 9 / 10 for the RHEL builds).
-curl -fsSL https://pkg.cloudflareclient.com/cloudflare-warp-ascii.repo \
-  | sudo tee /etc/yum.repos.d/cloudflare-warp.repo >/dev/null
+# The repository is per Ubuntu release (its codename). If an Ubuntu upgrade lands
+# before Cloudflare publishes packages for it, `apt update` 404s on this source —
+# replace the codename in the file below with the last LTS that works.
+codename=$(sed -n 's/^VERSION_CODENAME=//p' /etc/os-release)
+curl -fsSL https://pkg.cloudflareclient.com/pubkey.gpg \
+  | sudo gpg --yes --dearmor --output /usr/share/keyrings/cloudflare-warp-archive-keyring.gpg
+echo "deb [signed-by=/usr/share/keyrings/cloudflare-warp-archive-keyring.gpg] https://pkg.cloudflareclient.com/ ${codename} main" \
+  | sudo tee /etc/apt/sources.list.d/cloudflare-client.list >/dev/null
 
-sudo dnf install -y cloudflare-warp
+sudo apt-get update
+sudo apt-get install -y cloudflare-warp
 
 echo
 echo "Installed:"
-echo "  Windscribe $(rpm -q --qf '%{VERSION}' windscribe 2>/dev/null || echo '?')"
-echo "  Cloudflare WARP $(rpm -q --qf '%{VERSION}' cloudflare-warp 2>/dev/null || echo '?')"
+echo "  Windscribe $(deb_version windscribe)"
+echo "  Cloudflare WARP $(deb_version cloudflare-warp)"
 echo
 echo "Windscribe — log in once (GUI: Applications > Windscribe, or terminal):"
 echo "  windscribe-cli login"

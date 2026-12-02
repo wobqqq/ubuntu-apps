@@ -17,10 +17,8 @@ need() {  # label, value
   if [[ -n "$2" ]]; then echo "ok    $1"; else echo "FAIL  $1"; failed=1; fi
 }
 
-fedora=$(curl -fsSL https://fedoraproject.org/releases.json \
-  | jq -r '[.[] | select(.variant == "Workstation" and (.version | test("^[0-9]+$"))) | .version | tonumber] | max')
-check "RPM Fusion free (Fedora $fedora)" "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-${fedora}.noarch.rpm"
-check "RPM Fusion nonfree (Fedora $fedora)" "https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-${fedora}.noarch.rpm"
+# The Ubuntu release the scripts target. NOTE: bump it with the next LTS.
+codename=resolute
 check "Flathub remote" https://flathub.org/repo/flathub.flatpakrepo
 while read -r app; do
   check "Flathub $app" "https://flathub.org/api/v2/appstream/$app"
@@ -33,6 +31,11 @@ done
 base=https://github.com/starship/starship/releases/latest/download
 check "starship" "$base/starship-x86_64-unknown-linux-musl.tar.gz"
 check "starship checksum" "$base/starship-x86_64-unknown-linux-musl.tar.gz.sha256"
+
+tag=$(github_latest_tag mikefarah/yq || true)
+need "yq latest release" "$tag"
+check "yq $tag" "https://github.com/mikefarah/yq/releases/download/$tag/yq_linux_amd64"
+need "yq $tag checksum" "$(github_asset_sha256 mikefarah/yq "$tag" yq_linux_amd64 || true)"
 
 tag=$(github_latest_tag sxyazi/yazi || true)
 need "yazi latest release" "$tag"
@@ -50,16 +53,21 @@ done
 
 tag=$(github_latest_tag sinelaw/fresh || true)
 need "fresh latest release" "$tag"
-rpm="fresh-editor-${tag#v}-1.x86_64.rpm"
-check "$rpm" "https://github.com/sinelaw/fresh/releases/download/$tag/$rpm"
-need "$rpm checksum" "$(curl -fsSL "https://github.com/sinelaw/fresh/releases/download/$tag/$rpm.sha256" | checksum_for "$rpm" || true)"
+deb="fresh-editor_${tag#v}-1_amd64.deb"
+check "$deb" "https://github.com/sinelaw/fresh/releases/download/$tag/$deb"
+need "$deb checksum" "$(curl -fsSL "https://github.com/sinelaw/fresh/releases/download/$tag/$deb.sha256" | checksum_for "$deb" || true)"
 
 release=$(curl -fsSL "https://data.services.jetbrains.com/products/releases?code=PS&latest=true&type=release")
 check "PhpStorm" "$(jq -r '.PS[0].downloads.linux.link' <<<"$release")"
 check "PhpStorm checksum" "$(jq -r '.PS[0].downloads.linux.checksumLink' <<<"$release")"
 
-check "Windscribe signing key" https://windscribe.com/windscribe_linux_signing_key.pub
-check "Windscribe RPM" https://windscribe.com/install/desktop/linux_rpm_x64
-check "Cloudflare WARP repository" https://pkg.cloudflareclient.com/cloudflare-warp-ascii.repo
+tag=$(github_latest_tag Windscribe/Desktop-App || true)
+need "Windscribe latest release" "$tag"
+deb="windscribe_${tag#v}_amd64.deb"
+check "$deb" "https://github.com/Windscribe/Desktop-App/releases/download/$tag/$deb"
+need "$deb checksum" "$(github_asset_sha256 Windscribe/Desktop-App "$tag" "$deb" || true)"
+
+check "Cloudflare WARP signing key" https://pkg.cloudflareclient.com/pubkey.gpg
+check "Cloudflare WARP repository ($codename)" "https://pkg.cloudflareclient.com/dists/$codename/Release"
 
 exit "$failed"

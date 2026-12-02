@@ -84,3 +84,30 @@ LIST
   set_config_line "$BATS_TEST_TMPDIR/new/vlcrc" audio-time-stretch 0
   [ "$(cat "$BATS_TEST_TMPDIR/new/vlcrc")" = "audio-time-stretch=0" ]
 }
+
+@test "a line is appended to a file once, however often it runs" {
+  sudo() { "$@"; }
+  file="$BATS_TEST_TMPDIR/bash.bashrc"
+  printf 'existing\n' >"$file"
+  sudo_append_once "$file" '. /etc/bash.bashrc.d/x.sh'
+  sudo_append_once "$file" '. /etc/bash.bashrc.d/x.sh'
+  [ "$(cat "$file")" = "$(printf 'existing\n. /etc/bash.bashrc.d/x.sh')" ]
+}
+
+@test "a line that only contains an existing one is still appended" {
+  sudo() { "$@"; }
+  file="$BATS_TEST_TMPDIR/bash.bashrc"
+  printf '# . /etc/bash.bashrc.d/x.sh\n' >"$file"
+  sudo_append_once "$file" '. /etc/bash.bashrc.d/x.sh'
+  [ "$(wc -l <"$file")" -eq 2 ]
+}
+
+@test "the version of an installed package is printed, nothing for a missing one" {
+  dpkg-query() { [ "$4" = windscribe ] && printf '2.25.8'; }
+  run deb_version windscribe
+  [ "$status" -eq 0 ]
+  [ "$output" = "2.25.8" ]
+  run deb_version not-installed
+  [ "$status" -eq 0 ]
+  [ -z "$output" ]
+}

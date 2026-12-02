@@ -10,26 +10,28 @@ license: MIT
 
 The script is the group the README table gives it. The source, in this order:
 
-1. **Fedora / RPM Fusion** — `sudo dnf install -y name` in the script's existing
-   `dnf install` block. Check the exact name exists: `make packages` (a package
-   another one *provides*, such as `wget`, is fine).
+1. **Ubuntu archive** (main, universe, multiverse) — `sudo apt-get install -y name`
+   in the script's existing `apt-get install` block. Check the exact name exists:
+   `make packages`. Watch for Debian renames (`batcat`, `fdfind`) and for a
+   package that is a different tool under the same name (`yq`). A debconf
+   question gets preseeded with `debconf-set-selections`.
 2. **Flathub** — GUI apps, `flatpak install -y --user flathub app.id` in the
    script's Flathub block. `make links` checks the ID resolves.
 3. **An upstream release binary** — only when neither has it. It must publish a
    checksum (`checksums.txt`, a `.sha256` next to the asset, or at least the digest
    GitHub records). No checksum, no install: say so instead of adding it.
 4. **Never** `curl … | sh`, never an unchecked download, never a new third-party
-   dnf repository without its signing key.
+   apt repository without its signing key (`signed-by=` keyring).
 
 ## 2. Write it the way the script already does
 
 - Release binary: guard with `command -v`, then
   `download_verified URL "$work/asset" "$(… checksum …)"` and `sudo install -m755`
   into `/usr/local/bin` (see `install_release_binary` in `03-development.sh`).
-- Everything guarded so a second run changes nothing: `command -v`, `rpm -q`,
+- Everything guarded so a second run changes nothing: `command -v`, `deb_version`,
   `[[ -f ]]`, `grep -qxF`, `--if-not-exists`; `|| true` only on best-effort desktop
   tweaks (`gsettings`), never on an install.
-- A shell integration is two files, `/etc/profile.d/<tool>.sh` and
+- A shell integration is two files, `/etc/bash.bashrc.d/<tool>.sh` and
   `/etc/fish/conf.d/<tool>.fish` (see `02-terminal.sh`).
 - A keyboard shortcut is `add_custom_keybinding` from `lib/common.sh`.
 - A new helper in `lib/common.sh` gets a test in `tests/common.bats`.

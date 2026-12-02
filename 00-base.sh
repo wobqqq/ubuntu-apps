@@ -1,13 +1,11 @@
 #!/usr/bin/env bash
 #
-# 00-base.sh — base setup for a fresh Fedora (GNOME) install.
+# 00-base.sh — base system setup. Run this FIRST, before any other script.
 #
-# Enables RPM Fusion + Flathub, updates the system, removes preinstalled bloat,
-# installs core utilities, turns on a simple firewall, creates an SSH key, and
-# applies a couple of desktop tweaks (HiDPI scaling, clipboard history).
-#
-# RUN THIS FIRST — the other scripts assume RPM Fusion and Flathub are enabled.
-# Run as your normal user (it calls sudo itself):
+# Enables the universe/multiverse components and the Flathub remote that every
+# later script installs from, upgrades the system, installs codecs and core
+# utilities, turns on ufw, creates an SSH key, and applies GNOME tweaks
+# (HiDPI scaling, Shell extensions).
 #
 #   ./00-base.sh
 
@@ -18,42 +16,43 @@ sudo -v   # ask for the sudo password once, up front
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
-FEDORA_VER=$(rpm -E %fedora)
-
-# --- RPM Fusion (needed later for VLC, Steam, unrar, full ffmpeg, NVIDIA) ---
-sudo dnf install -y \
-  "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-${FEDORA_VER}.noarch.rpm" \
-  "https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-${FEDORA_VER}.noarch.rpm"
+# --- universe + multiverse (needed later for VLC, Steam, unrar, most CLI tools) ---
+# A desktop install usually has both already; add-apt-repository is a no-op then.
+sudo apt-get install -y software-properties-common
+sudo add-apt-repository -y universe
+sudo add-apt-repository -y multiverse
 
 # --- Full system upgrade ---
-sudo dnf upgrade --refresh -y
+sudo apt-get update
+sudo apt-get full-upgrade -y
 
 # --- Remove preinstalled apps you don't use ---
-sudo dnf remove -y chromium thunderbird || true
-sudo dnf autoremove -y || true
-
-# --- Full ffmpeg (codecs) ---
-# Fedora ships the stripped-down ffmpeg-free. Swap it for the full ffmpeg from
-# RPM Fusion so every media codec works (VLC playback, yazi video previews, ...).
-if rpm -q ffmpeg-free >/dev/null 2>&1; then
-  sudo dnf swap -y --allowerasing ffmpeg-free ffmpeg
-else
-  sudo dnf install -y --allowerasing ffmpeg
+# Ubuntu ships Thunderbird as a snap, so apt cannot remove it.
+if snap list thunderbird >/dev/null 2>&1; then
+  sudo snap remove thunderbird || true
 fi
+sudo apt-get autoremove -y || true
+
+# --- Codecs ---
+# Ubuntu's ffmpeg is already the full build (no ffmpeg-free to swap, as on Fedora).
+# ubuntu-restricted-addons adds the GStreamer codecs GNOME apps play media with;
+# ubuntu-restricted-extras is left out on purpose — it stops on the Microsoft
+# fonts EULA prompt.
+sudo apt-get install -y ffmpeg ubuntu-restricted-addons
 
 # --- Core utilities ---
-sudo dnf install -y \
-  wget curl git make \
+sudo apt-get install -y \
+  wget curl git make jq \
   zip unzip unrar \
-  openssh-clients \
-  ufw flatpak gnome-extensions-app xdg-utils
+  openssh-client \
+  ufw flatpak gnome-shell-extension-prefs xdg-utils
 
 # --- Flathub (the source for every Flatpak app in the other scripts) ---
+# Ubuntu prefers snaps and ships no Flathub remote; App Center does not list
+# Flatpaks either, so install and update them from the terminal (`flatpak update`).
 flatpak remote-add --if-not-exists --user flathub https://flathub.org/repo/flathub.flatpakrepo
 
-# --- Firewall: Fedora ships firewalld; switch to the simpler ufw ---
-sudo systemctl disable --now firewalld 2>/dev/null || true
-sudo systemctl enable --now ufw
+# --- Firewall: Ubuntu ships ufw, but turned off ---
 sudo ufw --force enable
 sudo ufw status verbose
 
@@ -78,9 +77,9 @@ gsettings set org.gnome.desktop.interface text-scaling-factor 1.2 2>/dev/null ||
 # e.g. .../extension/779/clipboard-indicator/ -> 779). For each one we ask the
 # site for the build matching the running shell version, install it per-user, and
 # enable it (a freshly installed extension activates on the next login on Wayland).
+# AppIndicator Support is not in the list: Ubuntu builds it in (ubuntu-appindicators).
 GNOME_EXTENSIONS=(
   779    # Clipboard Indicator      — clipboard history in the top bar (Wayland-friendly)
-  615    # AppIndicator Support     — legacy system-tray / status icons
   6281   # Wallpaper Slideshow      — rotate the desktop wallpaper on a timer
   7472   # Lock Screen Extension    — customize the lock screen
   1414   # Unblank                  — keep the screen on / readable while locked

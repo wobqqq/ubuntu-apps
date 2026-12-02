@@ -6,7 +6,7 @@
 # UIs (lazygit, lazydocker), GUI editors and clients (VS Code, DBeaver, Bruno),
 # and PhpStorm.
 #
-# Needs RPM Fusion + Flathub — run ./00-base.sh first.
+# Needs universe + Flathub — run ./00-base.sh first. yq comes from ./02-terminal.sh.
 #
 #   ./03-development.sh
 
@@ -17,9 +17,12 @@ sudo -v
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
-# --- CLI development tools from the Fedora repos ---
-sudo dnf install -y \
-  jq yq httpie \
+# --- CLI development tools from the Ubuntu repos ---
+# Wireshark asks on install whether non-root users may capture; answer yes up
+# front so apt doesn't stop at the prompt.
+echo 'wireshark-common wireshark-common/install-setuid boolean true' | sudo debconf-set-selections
+sudo apt-get install -y \
+  jq httpie \
   mycli pgcli \
   net-tools \
   wireshark
@@ -33,7 +36,8 @@ flatpak install -y --user flathub \
   io.dbeaver.DBeaverCommunity \
   com.usebruno.Bruno
 
-# --- lazygit and lazydocker: terminal UIs for git and Docker (not in the Fedora repos) ---
+# --- lazygit and lazydocker: terminal UIs for git and Docker (from their releases) ---
+# lazydocker is not in the Ubuntu repos, and Ubuntu's lazygit lags months behind upstream.
 # Each release publishes checksums.txt; the archive is installed only if it matches.
 install_release_binary() {  # repo, binary, asset name with {version}
   local repo=$1 binary=$2 pattern=$3 tag asset base

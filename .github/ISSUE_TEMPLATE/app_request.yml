@@ -19,4 +19,4 @@ body:
     id: source
     attributes:
       label: Where it comes from
-      description: Fedora repositories, RPM Fusion, Flathub, or an upstream release (with a checksum?).
+      description: Ubuntu repositories (main/universe/multiverse), Flathub, or an upstream release (with a checksum?).
