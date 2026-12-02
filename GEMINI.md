@@ -30,6 +30,7 @@ The repository contains modular setup scripts and hardware-specific configuratio
 | [`04-games.sh`](04-games.sh) | **Games** | Installs Steam (multiverse, i386 enabled) and GameMode. Provides hybrid-GPU launch configurations. |
 | [`05-vpn.sh`](05-vpn.sh) | **VPN** | Installs Windscribe (GUI + CLI, verified `.deb` from its GitHub release). It manages its own firewall rules. |
 | [`06-gemini-cli.sh`](06-gemini-cli.sh) | **AI CLI** | Node.js + Gemini CLI, with npm's global prefix in `~/.local`. |
+| [`07-claude-code.sh`](07-claude-code.sh) | **Claude Code** | Native Claude Code binary in `~/.local/bin`, verified against the release manifest's SHA-256; updates itself. |
 | [`predator-pt316-51s/`](predator-pt316-51s/) | **Hardware** | Custom configuration for the Acer Predator Triton 300 SE laptop, including `install-nvidia.sh` (the driver `ubuntu-drivers` recommends) and `nvidia-cheatsheet.md` for GPU monitoring and troubleshooting. |
 
 ---
@@ -49,6 +50,7 @@ chmod +x *.sh
 ./04-games.sh         # Steam & GameMode
 ./05-vpn.sh           # Windscribe
 ./06-gemini-cli.sh    # Node.js + Gemini CLI
+./07-claude-code.sh   # Claude Code
 ```
 
 *Note: Log out and back in after running `00-base.sh` and `02-terminal.sh` for shells, default terminals, GNOME extensions, and Flatpak icons to load properly.*

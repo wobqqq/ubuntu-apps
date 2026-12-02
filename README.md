@@ -23,6 +23,7 @@ can run — or just copy-paste from — one group at a time**:
 | [`04-games.sh`](04-games.sh) | **Games** | Steam + GameMode |
 | [`05-vpn.sh`](05-vpn.sh) | **VPN** | Windscribe client (GUI + CLI) |
 | [`06-gemini-cli.sh`](06-gemini-cli.sh) | **AI CLI** | Node.js + Gemini CLI (AI coding agent in the terminal) |
+| [`07-claude-code.sh`](07-claude-code.sh) | **Claude Code** | Claude Code, Anthropic's AI coding agent in the terminal (native build) |
 
 ## Quick start
 
@@ -39,6 +40,7 @@ chmod +x *.sh
 ./04-games.sh         # Steam
 ./05-vpn.sh           # Windscribe
 ./06-gemini-cli.sh    # Node.js + Gemini CLI
+./07-claude-code.sh   # Claude Code
 ```
 
 Run them as your **normal user** (not with sudo) — each script calls `sudo`
@@ -350,6 +352,53 @@ you actually have a key.
 
 ---
 
+## Claude Code (`07-claude-code.sh`)
+
+**Claude Code** is Anthropic's AI coding agent for the terminal: it reads and
+edits the files of the current directory, runs commands, and asks before it
+changes anything. The script installs the native build for your user
+(`~/.local/bin/claude`, no sudo, no Node.js needed) — the same binary
+`claude.ai/install.sh` fetches, checked against the SHA-256 in the release
+manifest instead of piping the installer into bash. It then updates itself in
+the background; `claude update` checks right away.
+
+### Log in
+
+Authentication is **not** scripted. Run `claude` in a project directory and pick
+one of:
+
+- a **Claude Pro / Max** subscription (opens the browser to log in), or
+- an **Anthropic Console** API key (pay per use).
+
+`/login` switches account later, `/logout` signs out.
+
+### Using it
+
+```bash
+cd ~/Projects/ubuntu-apps
+claude                                   # interactive session in this directory
+claude -p "list every package these scripts install"   # one-shot, prints and exits
+claude -c                                # continue the last conversation here
+claude doctor                            # check the installation and updates
+```
+
+| Input | What it does |
+|---|---|
+| `@README.md` | pull a specific file into context |
+| `!apt list --installed` | run a shell command directly |
+| `/init` | write a `CLAUDE.md` describing the project (loaded on every run) |
+| `/model` | switch model |
+| `/clear` | start over with an empty context |
+| `/compact` | summarize the history when the context fills up |
+| `/help` | list all commands |
+| <kbd>Shift</kbd>+<kbd>Tab</kbd> | cycle permission modes (ask before edits / accept edits / plan) |
+| <kbd>Esc</kbd> | interrupt the current answer |
+
+Like `GEMINI.md` for Gemini CLI, a `CLAUDE.md` in the repo root is loaded on every
+run — this repo ships one that points at `AGENTS.md`.
+
+---
+
 ## What gets installed from where
 
 Nothing is downloaded and run blindly. In order of preference:
@@ -361,6 +410,7 @@ Nothing is downloaded and run blindly. In order of preference:
 | **Upstream releases** | starship, yq, yazi, lazygit, lazydocker, Windscribe, PhpStorm | the archive is installed only if its SHA-256 matches the checksum the release publishes (`checksums.txt`, a `.sha256` file, or the digest GitHub records) |
 | **extensions.gnome.org** | GNOME Shell extensions | downloaded over HTTPS from the official site; it publishes no checksums |
 | **npm** | Gemini CLI | the npm registry, into `~/.local` (no sudo) |
+| **downloads.claude.ai** | Claude Code | the binary is installed only if its SHA-256 matches the one in the release's `manifest.json`; into `~/.local` (no sudo) |
 
 The GitHub API allows 60 anonymous requests an hour; if a script hits the limit, export a `GITHUB_TOKEN` and run it again.
 

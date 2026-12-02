@@ -76,6 +76,10 @@ failure on one machine doesn't abort the script.
   (Windscribe) follows the same pattern, then `sudo apt-get install -y` on the file.
 - `npm install -g` with the prefix moved to `~/.local` (`06-gemini-cli.sh`), so
   global installs never need sudo and never leave root-owned files in `~/.npm`.
+- A per-user vendor binary with a checksummed manifest (`07-claude-code.sh`:
+  `manifest.json` from downloads.claude.ai, then `claude install`) — the vendor's
+  `install.sh` is read and its steps reproduced, never piped into bash. A script
+  that needs no root (like this one) skips `sudo -v`.
 
 Pinned URLs that will go stale get a `NOTE:` comment saying where to refresh them
 (see the PhpStorm block in `03-development.sh`).

@@ -59,4 +59,10 @@ deb="windscribe_${tag#v}_amd64.deb"
 check "$deb" "https://github.com/Windscribe/Desktop-App/releases/download/$tag/$deb"
 need "$deb checksum" "$(github_asset_sha256 Windscribe/Desktop-App "$tag" "$deb" || true)"
 
+base=https://downloads.claude.ai/claude-code-releases
+version=$(curl -fsSL "$base/stable" || true)
+need "Claude Code stable version" "$(grep -E '^[0-9]+\.[0-9]+\.[0-9]+' <<<"$version" || true)"
+need "Claude Code $version checksum" "$(curl -fsSL "$base/$version/manifest.json" | jq -r '.platforms["linux-x64"].checksum // empty' | grep -E '^[0-9a-f]{64}$' || true)"
+check "Claude Code $version" "$base/$version/linux-x64/claude"
+
 exit "$failed"

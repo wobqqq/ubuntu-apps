@@ -12,7 +12,7 @@ body:
     id: group
     attributes:
       label: Group
-      options: [Base, Everyday, Terminal, Development, Games, VPN, AI CLI, Other]
+      options: [Base, Everyday, Terminal, Development, Games, VPN, AI CLI, Claude Code, Other]
     validations:
       required: true
   - type: textarea
