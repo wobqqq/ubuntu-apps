@@ -2,7 +2,7 @@
 #
 # 03-development.sh — backend / web development tools.
 #
-# CLI tools (httpie, database clients), the git/docker terminal UIs (lazygit,
+# CLI tools (httpie, net-tools), the git/docker terminal UIs (lazygit,
 # lazydocker), GUI clients (DBeaver, Bruno), and PhpStorm.
 #
 # Needs universe + Flathub — run ./00-base.sh first. yq comes from ./02-terminal.sh.
@@ -19,7 +19,6 @@ trap 'rm -rf "$work"' EXIT
 # --- CLI development tools from the Ubuntu repos ---
 sudo apt-get install -y \
   jq httpie \
-  mycli pgcli \
   net-tools
 
 # --- GUI development apps from Flathub ---

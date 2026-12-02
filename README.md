@@ -19,7 +19,7 @@ can run — or just copy-paste from — one group at a time**:
 | [`00-base.sh`](00-base.sh) | **Base** (run first) | universe/multiverse, Flathub, system upgrade, codecs, core utils, firewall, SSH key, desktop tweaks |
 | [`01-everyday.sh`](01-everyday.sh) | **Everyday** | Browser, chat, media players, image tools, files, password manager, screenshots |
 | [`02-terminal.sh`](02-terminal.sh) | **Terminal** | fish, Ptyxis, Starship, modern CLI tools, yq, yazi file manager |
-| [`03-development.sh`](03-development.sh) | **Development** | HTTP/DB clients, lazygit/lazydocker, DBeaver, Bruno, PhpStorm |
+| [`03-development.sh`](03-development.sh) | **Development** | httpie, lazygit/lazydocker, DBeaver, Bruno, PhpStorm |
 | [`04-games.sh`](04-games.sh) | **Games** | Steam + GameMode |
 | [`05-vpn.sh`](05-vpn.sh) | **VPN** | Windscribe client (GUI + CLI) |
 | [`06-gemini-cli.sh`](06-gemini-cli.sh) | **AI CLI** | Node.js + Gemini CLI (AI coding agent in the terminal) |
@@ -166,8 +166,6 @@ y                     # browse files, cd on exit
 | Tool | What it is |
 |---|---|
 | **httpie** | Human-friendly HTTP client — `http GET :8000/api name==bob` |
-| **mycli** | MySQL/MariaDB CLI with autocompletion + highlighting |
-| **pgcli** | PostgreSQL CLI with autocompletion + highlighting |
 | **net-tools** | Classic network utilities (`ifconfig`, `netstat`, …) |
 | **lazygit** | Terminal UI for git — stage/commit/branch/rebase/stash by keyboard. Run `lazygit` |
 | **lazydocker** | Terminal UI for Docker/compose — browse containers, tail logs, exec. Run `lazydocker` |
