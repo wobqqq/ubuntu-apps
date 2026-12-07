@@ -35,16 +35,18 @@ sudo apt-get install -y \
   fonts-crosextra-carlito fonts-crosextra-caladea
 
 # --- Apps from Flathub (per-user, no password prompts) ---
+# Thunderbird is org.mozilla.thunderbird_esr: Flathub ended org.mozilla.Thunderbird
+# and rebases it to the ESR app, whose .desktop file is the one mailto: needs.
 flatpak install -y --user flathub \
   com.google.Chrome \
-  org.mozilla.Thunderbird \
+  org.mozilla.thunderbird_esr \
   org.telegram.desktop \
   org.gnome.gitlab.somas.Apostrophe
 
 # --- Default applications (browser, mail, media players) ---
 xdg-settings set default-web-browser com.google.Chrome.desktop 2>/dev/null || true
 xdg-mime default com.google.Chrome.desktop x-scheme-handler/http x-scheme-handler/https 2>/dev/null || true
-xdg-mime default org.mozilla.Thunderbird.desktop x-scheme-handler/mailto 2>/dev/null || true
+xdg-mime default org.mozilla.thunderbird_esr.desktop x-scheme-handler/mailto 2>/dev/null || true
 xdg-mime default vlc.desktop \
   video/mp4 video/x-matroska video/webm video/quicktime \
   video/x-msvideo video/mpeg video/x-flv video/3gpp video/x-ms-wmv 2>/dev/null || true

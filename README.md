@@ -82,7 +82,7 @@ Foundation for everything else. Not apps, but the setup they depend on:
 | App | What it is |
 |---|---|
 | **Google Chrome** *(Flatpak)* | Web browser — set as the default |
-| **Thunderbird** *(Flatpak)* | Mail client — set as the default for `mailto:` links |
+| **Thunderbird** *(Flatpak, ESR)* | Mail client — set as the default for `mailto:` links |
 | **Telegram** *(Flatpak)* | Messenger |
 | **LibreOffice** | Office suite — Writer, Calc, Impress, Draw, Math, Base; Russian interface, help and spell checking, Calibri/Cambria-compatible fonts for .docx |
 | **VLC** | Universal video player — set as the default for video |
