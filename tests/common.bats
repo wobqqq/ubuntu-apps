@@ -111,3 +111,12 @@ LIST
   [ "$status" -eq 0 ]
   [ -z "$output" ]
 }
+
+@test "curl gives up on a stalled transfer instead of hanging" {
+  stub=$(mktemp -d)
+  printf '#!/bin/sh\necho "$@"\n' > "$stub/curl" && chmod +x "$stub/curl"
+  PATH="$stub:$PATH" run curl -fsSL https://example.com
+  rm -rf "$stub"
+  [[ "$output" == *"--speed-limit 1024 --speed-time 60"* ]]
+  [[ "$output" == *"-fsSL https://example.com" ]]
+}

@@ -30,6 +30,15 @@ add_custom_keybinding() {
   gsettings set "$media.custom-keybinding:$path" binding "$binding"
 }
 
+# curl waits forever on a connection that went silent, and a laptop that suspends
+# mid-download leaves exactly that: the script hangs with no error. Every curl in
+# the scripts goes through here, so a transfer below 1 KB/s for a minute fails
+# (set -e stops the script; re-run it) and short network drops are retried.
+curl() {
+  command curl --connect-timeout 20 --speed-limit 1024 --speed-time 60 \
+    --retry 3 --retry-delay 5 "$@"
+}
+
 # GitHub's API allows 60 anonymous requests an hour; a GITHUB_TOKEN in the environment lifts that.
 github_api() {
   local auth=()
