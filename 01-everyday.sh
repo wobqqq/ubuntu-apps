@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # 01-everyday.sh — everyday desktop apps.
-# Browser, chat, office suite, media players, image tools, files, password
+# Browser, mail, chat, office suite, media players, image tools, files, password
 # manager, screenshots.
 # Also sets sensible default apps and puts Flameshot on the PrintScreen key.
 #
@@ -37,12 +37,14 @@ sudo apt-get install -y \
 # --- Apps from Flathub (per-user, no password prompts) ---
 flatpak install -y --user flathub \
   com.google.Chrome \
+  org.mozilla.Thunderbird \
   org.telegram.desktop \
   org.gnome.gitlab.somas.Apostrophe
 
-# --- Default applications (browser + media players) ---
+# --- Default applications (browser, mail, media players) ---
 xdg-settings set default-web-browser com.google.Chrome.desktop 2>/dev/null || true
 xdg-mime default com.google.Chrome.desktop x-scheme-handler/http x-scheme-handler/https 2>/dev/null || true
+xdg-mime default org.mozilla.Thunderbird.desktop x-scheme-handler/mailto 2>/dev/null || true
 xdg-mime default vlc.desktop \
   video/mp4 video/x-matroska video/webm video/quicktime \
   video/x-msvideo video/mpeg video/x-flv video/3gpp video/x-ms-wmv 2>/dev/null || true

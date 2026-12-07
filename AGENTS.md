@@ -28,7 +28,7 @@ is `predator-pt316-51s/install-nvidia.sh`, which requires root and exits if
 `$EUID -ne 0`.
 
 **Do not run these scripts to verify an edit.** They upgrade the whole system,
-remove the Thunderbird snap, enable `ufw`, add apt sources and the i386
+remove the Firefox and Thunderbird snaps, enable `ufw`, add apt sources and the i386
 architecture, change the default login shell, and write to `/etc/bash.bashrc`,
 `/etc/bash.bashrc.d`, `/etc/profile.d` and `/etc/fish/conf.d`. Verify with `make ready` and by reading.
 

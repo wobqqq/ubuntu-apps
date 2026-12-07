@@ -17,7 +17,7 @@ can run — or just copy-paste from — one group at a time**:
 | Script | Group | What it installs |
 |---|---|---|
 | [`00-base.sh`](00-base.sh) | **Base** (run first) | universe/multiverse, Flathub, system upgrade, codecs, core utils, firewall, SSH key, desktop tweaks |
-| [`01-everyday.sh`](01-everyday.sh) | **Everyday** | Browser, chat, LibreOffice, media players, image tools, files, password manager, screenshots |
+| [`01-everyday.sh`](01-everyday.sh) | **Everyday** | Browser, mail, chat, LibreOffice, media players, image tools, files, password manager, screenshots |
 | [`02-terminal.sh`](02-terminal.sh) | **Terminal** | fish, Ptyxis, Starship, modern CLI tools, yq, yazi file manager |
 | [`03-development.sh`](03-development.sh) | **Development** | Docker + Compose, httpie, lazygit/lazydocker, DBeaver, Bruno, PhpStorm |
 | [`04-games.sh`](04-games.sh) | **Games** | Steam + GameMode |
@@ -57,7 +57,8 @@ itself when it needs to. Every script is independent and safe to re-run.
 Foundation for everything else. Not apps, but the setup they depend on:
 
 - **universe + multiverse** — needed for VLC, Steam, unrar and most CLI tools
-- **Full system upgrade** and removal of the preinstalled Thunderbird snap
+- **Full system upgrade** and removal of the preinstalled Firefox and Thunderbird snaps
+  (Chrome replaces Firefox; Thunderbird is reinstalled from Flathub by `01-everyday.sh`)
 - **Codecs** — `ffmpeg` (already the full build on Ubuntu) + `ubuntu-restricted-addons`
   (GStreamer codecs; `ubuntu-restricted-extras` is skipped — it stops on the MS fonts EULA)
 - **Core utilities** — `wget curl git make jq`, `zip unzip unrar`, `openssh-client`
@@ -81,6 +82,7 @@ Foundation for everything else. Not apps, but the setup they depend on:
 | App | What it is |
 |---|---|
 | **Google Chrome** *(Flatpak)* | Web browser — set as the default |
+| **Thunderbird** *(Flatpak)* | Mail client — set as the default for `mailto:` links |
 | **Telegram** *(Flatpak)* | Messenger |
 | **LibreOffice** | Office suite — Writer, Calc, Impress, Draw, Math, Base; Russian interface, help and spell checking, Calibri/Cambria-compatible fonts for .docx |
 | **VLC** | Universal video player — set as the default for video |
