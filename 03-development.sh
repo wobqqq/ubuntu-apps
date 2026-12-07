@@ -2,8 +2,9 @@
 #
 # 03-development.sh — backend / web development tools.
 #
-# CLI tools (httpie, net-tools), the git/docker terminal UIs (lazygit,
-# lazydocker), GUI clients (DBeaver, Bruno), and PhpStorm.
+# Docker Engine with Compose and Buildx, CLI tools (httpie, net-tools), the
+# git/docker terminal UIs (lazygit, lazydocker), GUI clients (DBeaver, Bruno),
+# and PhpStorm.
 #
 # Needs universe + Flathub — run ./00-base.sh first. yq comes from ./02-terminal.sh.
 #
@@ -20,6 +21,22 @@ trap 'rm -rf "$work"' EXIT
 sudo apt-get install -y \
   jq httpie \
   net-tools
+
+# --- Docker Engine, Compose v2 and Buildx from the Ubuntu repos ---
+# Ubuntu's docker.io, not Docker's own apt repository: no third-party source and
+# key to maintain, and its version is recent enough for compose files. Buildx is
+# what `docker compose build` builds with.
+sudo apt-get install -y \
+  docker.io docker-compose-v2 docker-buildx
+sudo systemctl enable --now docker.service docker.socket
+
+# The docker group lets you run `docker` without sudo (it is root-equivalent, so
+# only on your own machine). It takes effect at the next login.
+docker_group_added=false
+if [[ " $(id -nG "$USER") " != *" docker "* ]]; then
+  sudo usermod -aG docker "$USER"
+  docker_group_added=true
+fi
 
 # --- GUI development apps from Flathub ---
 flatpak install -y --user flathub \
@@ -61,3 +78,7 @@ fi
 sudo ufw allow from 172.16.0.0/12 to any port 9003 proto tcp || true
 
 echo "Development tools installed."
+echo "Docker: docker run --rm hello-world   |   docker compose up -d   |   lazydocker"
+if $docker_group_added; then
+  echo "Log out and back in to run docker without sudo (or run: newgrp docker)."
+fi

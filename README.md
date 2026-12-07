@@ -17,9 +17,9 @@ can run — or just copy-paste from — one group at a time**:
 | Script | Group | What it installs |
 |---|---|---|
 | [`00-base.sh`](00-base.sh) | **Base** (run first) | universe/multiverse, Flathub, system upgrade, codecs, core utils, firewall, SSH key, desktop tweaks |
-| [`01-everyday.sh`](01-everyday.sh) | **Everyday** | Browser, chat, media players, image tools, files, password manager, screenshots |
+| [`01-everyday.sh`](01-everyday.sh) | **Everyday** | Browser, chat, LibreOffice, media players, image tools, files, password manager, screenshots |
 | [`02-terminal.sh`](02-terminal.sh) | **Terminal** | fish, Ptyxis, Starship, modern CLI tools, yq, yazi file manager |
-| [`03-development.sh`](03-development.sh) | **Development** | httpie, lazygit/lazydocker, DBeaver, Bruno, PhpStorm |
+| [`03-development.sh`](03-development.sh) | **Development** | Docker + Compose, httpie, lazygit/lazydocker, DBeaver, Bruno, PhpStorm |
 | [`04-games.sh`](04-games.sh) | **Games** | Steam + GameMode |
 | [`05-vpn.sh`](05-vpn.sh) | **VPN** | Windscribe client (GUI + CLI) |
 | [`06-gemini-cli.sh`](06-gemini-cli.sh) | **AI CLI** | Node.js + Gemini CLI (AI coding agent in the terminal) |
@@ -82,6 +82,7 @@ Foundation for everything else. Not apps, but the setup they depend on:
 |---|---|
 | **Google Chrome** *(Flatpak)* | Web browser — set as the default |
 | **Telegram** *(Flatpak)* | Messenger |
+| **LibreOffice** | Office suite — Writer, Calc, Impress, Draw, Math, Base; Russian interface, help and spell checking, Calibri/Cambria-compatible fonts for .docx |
 | **VLC** | Universal video player — set as the default for video |
 | **Audacious** | Lightweight audio player — set as the default for audio |
 | **GThumb** | Image viewer with light editing |
@@ -167,6 +168,7 @@ y                     # browse files, cd on exit
 
 | Tool | What it is |
 |---|---|
+| **Docker** | Docker Engine with Compose v2 and Buildx — `docker compose up -d`. You are added to the `docker` group, so no `sudo`: log out and back in once after the first run |
 | **httpie** | Human-friendly HTTP client — `http GET :8000/api name==bob` |
 | **net-tools** | Classic network utilities (`ifconfig`, `netstat`, …) |
 | **lazygit** | Terminal UI for git — stage/commit/branch/rebase/stash by keyboard. Run `lazygit` |
@@ -177,6 +179,8 @@ y                     # browse files, cd on exit
 
 **Examples:**
 ```bash
+docker run --rm hello-world                               # check Docker works without sudo
+docker compose up -d                                       # start the stack in the current dir
 http POST :8000/login email==me@x.com password==secret   # HTTPie request
 lazygit                                                    # git UI in the current repo
 lazydocker                                                 # inspect running containers
