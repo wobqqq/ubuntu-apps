@@ -27,9 +27,17 @@ sudo apt-get update
 sudo apt-get full-upgrade -y
 
 # --- Remove preinstalled apps you don't use ---
-# Ubuntu ships Thunderbird as a snap, so apt cannot remove it.
-if snap list thunderbird >/dev/null 2>&1; then
-  sudo snap remove thunderbird || true
+# Ubuntu ships Firefox and Thunderbird as snaps, so apt cannot remove them.
+# Chrome is the browser (01-everyday.sh) and Thunderbird comes back from Flathub
+# there. The `firefox` deb is only a stub that installs the snap: purge it too,
+# or an update of the stub would bring the snap back.
+for snap in firefox thunderbird; do
+  if snap list "$snap" >/dev/null 2>&1; then
+    sudo snap remove "$snap" || true
+  fi
+done
+if [[ -n $(deb_version firefox) ]]; then
+  sudo apt-get purge -y firefox
 fi
 sudo apt-get autoremove -y || true
 

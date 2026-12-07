@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 #
 # 01-everyday.sh — everyday desktop apps.
-# Browser, chat, media players, image tools, files, password manager, screenshots.
+# Browser, mail, chat, office suite, media players, image tools, files, password
+# manager, screenshots.
 # Also sets sensible default apps and puts Flameshot on the PrintScreen key.
 #
 # Needs universe/multiverse + Flathub — run ./00-base.sh first.
@@ -20,15 +21,30 @@ sudo apt-get install -y \
   keepassxc filezilla transmission-gtk \
   flameshot
 
+# --- LibreOffice: the whole suite, in Russian, with Russian spell checking ---
+# From the Ubuntu repos, not Flathub: Ubuntu 26.04 tracks the current LibreOffice
+# release, and the native build uses the system's dictionaries and fonts.
+# `libreoffice` pulls in every component (Writer, Calc, Impress, Draw, Math, Base);
+# libreoffice-gnome gives it the GTK look and GNOME file dialogs. Carlito and
+# Caladea are metric-compatible with Calibri and Cambria, so .docx files from
+# Microsoft Office keep their layout.
+sudo apt-get install -y \
+  libreoffice libreoffice-gnome \
+  libreoffice-l10n-ru libreoffice-help-ru \
+  hunspell-ru hyphen-ru mythes-ru \
+  fonts-crosextra-carlito fonts-crosextra-caladea
+
 # --- Apps from Flathub (per-user, no password prompts) ---
 flatpak install -y --user flathub \
   com.google.Chrome \
+  org.mozilla.Thunderbird \
   org.telegram.desktop \
   org.gnome.gitlab.somas.Apostrophe
 
-# --- Default applications (browser + media players) ---
+# --- Default applications (browser, mail, media players) ---
 xdg-settings set default-web-browser com.google.Chrome.desktop 2>/dev/null || true
 xdg-mime default com.google.Chrome.desktop x-scheme-handler/http x-scheme-handler/https 2>/dev/null || true
+xdg-mime default org.mozilla.Thunderbird.desktop x-scheme-handler/mailto 2>/dev/null || true
 xdg-mime default vlc.desktop \
   video/mp4 video/x-matroska video/webm video/quicktime \
   video/x-msvideo video/mpeg video/x-flv video/3gpp video/x-ms-wmv 2>/dev/null || true
