@@ -2,7 +2,7 @@
 #
 # 03-development.sh — backend / web development tools.
 #
-# Docker Engine with Compose and Buildx, CLI tools (httpie, net-tools), the
+# Docker Engine with Compose and Buildx, CLI tools (httpie, gh, net-tools), the
 # git/docker terminal UIs (lazygit, lazydocker), GUI clients (DBeaver, Bruno),
 # and PhpStorm.
 #
@@ -19,7 +19,7 @@ trap 'rm -rf "$work"' EXIT
 
 # --- CLI development tools from the Ubuntu repos ---
 sudo apt-get install -y \
-  jq httpie \
+  jq httpie gh \
   net-tools
 
 # --- Docker Engine, Compose v2 and Buildx from the Ubuntu repos ---
@@ -78,6 +78,7 @@ fi
 sudo ufw allow from 172.16.0.0/12 to any port 9003 proto tcp || true
 
 echo "Development tools installed."
+echo "GitHub CLI: gh auth login (once), then gh pr create, gh pr checks"
 echo "Docker: docker run --rm hello-world   |   docker compose up -d   |   lazydocker"
 if $docker_group_added; then
   echo "Log out and back in to run docker without sudo (or run: newgrp docker)."
