@@ -5,7 +5,7 @@
 # Enables the universe/multiverse components and the Flathub remote that every
 # later script installs from, upgrades the system, installs codecs and core
 # utilities, turns on ufw, creates an SSH key, and applies GNOME tweaks
-# (HiDPI scaling, Shell extensions).
+# (HiDPI scaling, desktop settings, Shell extensions).
 #
 #   ./00-base.sh
 
@@ -79,6 +79,60 @@ fi
 # NOTE: the 125% display scale itself is set by hand in Settings -> Displays.
 gsettings set org.gnome.mutter experimental-features "['scale-monitor-framebuffer']" 2>/dev/null || true
 gsettings set org.gnome.desktop.interface text-scaling-factor 1.2 2>/dev/null || true
+
+# --- Desktop settings ---
+# The same settings Settings would store, so a fresh install needs no clicking.
+# Each one is best-effort: a key that is missing (another desktop, an older GNOME,
+# Ubuntu's dock or desktop icons removed) is skipped.
+gs() { gsettings set "$@" 2>/dev/null || true; }
+
+# One fixed workspace: no empty spare one in the overview.
+gs org.gnome.mutter dynamic-workspaces false
+gs org.gnome.desktop.wm.preferences num-workspaces 1
+
+# Keyboard: English and Russian, one layout for every window (Super+Space switches).
+gs org.gnome.desktop.input-sources sources "[('xkb', 'us'), ('xkb', 'ru')]"
+gs org.gnome.desktop.input-sources per-window false
+
+# Ubuntu Desktop -> Desktop Icons.
+gs org.gnome.shell.extensions.ding icon-size 'standard'
+gs org.gnome.shell.extensions.ding start-corner 'top-left'
+gs org.gnome.shell.extensions.ding show-home false
+
+# Ubuntu Desktop -> Dock: auto-hidden at the bottom of every display, 64 px icons,
+# the Trash shown, drives and network volumes not.
+dock=org.gnome.shell.extensions.dash-to-dock
+gs $dock dock-fixed false
+gs $dock autohide true
+gs $dock intellihide true
+gs $dock extend-height false
+gs $dock dash-max-icon-size 64
+gs $dock multi-monitor true
+gs $dock dock-position 'BOTTOM'
+gs $dock show-mounts false
+gs $dock show-mounts-only-mounted true
+gs $dock show-mounts-network false
+gs $dock show-trash true
+
+# Ubuntu Desktop -> Enhanced Tiling off. Ubuntu's session mode enables the
+# extension, so it is turned off by listing it in disabled-extensions.
+gs org.gnome.shell.extensions.tiling-assistant enable-tiling-popup false
+gs org.gnome.shell.extensions.tiling-assistant disable-tile-groups true
+disabled=$(gsettings get org.gnome.shell disabled-extensions 2>/dev/null || echo "[]")
+gs org.gnome.shell disabled-extensions "$(gvariant_list_append "$disabled" tiling-assistant@ubuntu.com)"
+
+# Power: balanced mode, power saver on low battery, screen off after 5 minutes,
+# suspend after 2 idle hours on battery and on AC, the power button suspends.
+powerprofilesctl set balanced 2>/dev/null || true
+power=org.gnome.settings-daemon.plugins.power
+gs $power power-saver-profile-on-low-battery true
+gs org.gnome.desktop.session idle-delay 300
+gs $power sleep-inactive-battery-type 'suspend'
+gs $power sleep-inactive-battery-timeout 7200
+gs $power sleep-inactive-ac-type 'suspend'
+gs $power sleep-inactive-ac-timeout 7200
+gs $power power-button-action 'suspend'
+gs org.gnome.desktop.interface show-battery-percentage true
 
 # --- GNOME Shell extensions ---
 # Installed from extensions.gnome.org by their numeric ID (the number in the URL,

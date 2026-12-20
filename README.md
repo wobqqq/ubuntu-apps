@@ -67,6 +67,14 @@ Foundation for everything else. Not apps, but the setup they depend on:
 - **Firewall** — Ubuntu ships **ufw** turned off; the script enables it
 - **SSH key** — generates an ed25519 key (never overwrites an existing one)
 - **HiDPI scaling** — fractional scaling + 1.2 font scaling for the laptop panel
+- **Desktop settings** — what you would otherwise click through in Settings:
+  - one fixed workspace (no empty spare one in the overview)
+  - English + Russian keyboard layouts, switched with <kbd>Super</kbd>+<kbd>Space</kbd>
+  - Dock auto-hidden at the bottom of every display, 64 px icons, Trash shown, drives hidden;
+    desktop icons top left, no Home folder; Enhanced Tiling off
+  - Power: balanced mode, power saver on low battery, screen off after 5 minutes,
+    suspend after 2 idle hours (battery and AC), the power button suspends,
+    battery percentage in the top bar
 - **GNOME Shell extensions** — installed from extensions.gnome.org (active after the next login):
   - **Clipboard Indicator** — clipboard history in the top bar (Wayland-friendly)
   - **Wallpaper Slideshow** — rotate the desktop wallpaper on a timer
