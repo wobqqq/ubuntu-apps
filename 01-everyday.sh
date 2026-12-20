@@ -15,11 +15,13 @@ sudo -v
 
 # --- Apps from the Ubuntu repos ---
 # pipewire-alsa is what VLC's ALSA output (set below) plays through.
+# wl-clipboard gives wl-copy/wl-paste: on Wayland, terminal apps such as Claude Code
+# read a screenshot Flameshot copied to the clipboard through wl-paste.
 sudo apt-get install -y \
   vlc audacious pipewire-alsa \
   gthumb gimp xournalpp \
   keepassxc filezilla transmission-gtk \
-  flameshot
+  flameshot wl-clipboard
 
 # --- LibreOffice: the whole suite, in Russian, with Russian spell checking ---
 # From the Ubuntu repos, not Flathub: Ubuntu 26.04 tracks the current LibreOffice
@@ -72,5 +74,15 @@ gsettings set org.gnome.settings-daemon.plugins.media-keys screenshot "[]"  2>/d
 
 # Then add a custom shortcut Print -> `flameshot gui`, keeping the shortcuts you already have.
 add_custom_keybinding flameshot 'Flameshot' 'flameshot gui' 'Print'
+
+# --- Let Flameshot capture the screen on Wayland ---
+# On GNOME Wayland Flameshot captures through xdg-desktop-portal, which keeps the
+# answer in its permission store. One "Deny" in its dialog is stored as "no" for
+# every non-sandboxed app (app ID ""), and from then on Flameshot only shows
+# "Unable to capture screen". Store "yes" instead.
+busctl --user call org.freedesktop.impl.portal.PermissionStore \
+  /org/freedesktop/impl/portal/PermissionStore \
+  org.freedesktop.impl.portal.PermissionStore \
+  SetPermission sbssas screenshot true screenshot "" 1 yes >/dev/null 2>&1 || true
 
 echo "Everyday apps installed. Press PrintScreen to test Flameshot."

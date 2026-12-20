@@ -93,11 +93,15 @@ Foundation for everything else. Not apps, but the setup they depend on:
 | **KeePassXC** | Password manager (local vault) |
 | **FileZilla** | FTP / SFTP client |
 | **Transmission** | Torrent client |
-| **Flameshot** | Screenshot tool — **bound to the PrintScreen key** |
+| **Flameshot** | Screenshot tool — **bound to the PrintScreen key**, allowed to capture the screen on Wayland |
+| **wl-clipboard** | `wl-copy` / `wl-paste` — lets terminal apps (Claude Code) paste a copied screenshot |
 | **Apostrophe** *(Flatpak)* | Markdown editor with live preview |
 
 **Flameshot:** press <kbd>PrintScreen</kbd> to start a region capture (annotate,
-arrow, blur, then copy or save).
+arrow, blur, then copy or save). If it says *Unable to capture screen*, the
+screenshot permission was denied once: re-run `./01-everyday.sh`, and answer
+**Allow** if GNOME asks again. Paste a copied screenshot into Claude Code with
+<kbd>Ctrl</kbd>+<kbd>V</kbd>.
 
 **VLC:** the script sets the ALSA audio output, turns off audio time-stretch and
 hardware video decoding, and raises the file cache to 1500 ms, so the sound no
