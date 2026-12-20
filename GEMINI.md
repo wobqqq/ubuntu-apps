@@ -23,7 +23,7 @@ The repository contains modular setup scripts and hardware-specific configuratio
 
 | Script / Directory | Group | Description |
 |---|---|---|
-| [`00-base.sh`](00-base.sh) | **Base** | Enablers (universe/multiverse, Flathub), system upgrade, removes the Firefox and Thunderbird snaps, codecs (ffmpeg + `ubuntu-restricted-addons`), enables ufw, SSH key creation, HiDPI desktop tweaks, and core GNOME Shell extensions. |
+| [`00-base.sh`](00-base.sh) | **Base** | Enablers (universe/multiverse, Flathub), system upgrade, removes the Firefox and Thunderbird snaps, codecs (ffmpeg + `ubuntu-restricted-addons`), enables ufw, SSH key creation, HiDPI desktop tweaks, desktop settings (one workspace, us+ru layouts, dock, power), and core GNOME Shell extensions. |
 | [`01-everyday.sh`](01-everyday.sh) | **Everyday** | Installs standard GUI apps (VLC, Chrome, Thunderbird, LibreOffice with Russian language packs, Telegram, KeePassXC, GIMP, Xournal++, etc.), configures default MIME types, and binds **Flameshot** to the PrintScreen key. |
 | [`02-terminal.sh`](02-terminal.sh) | **Terminal** | Customizes terminal with **fish** as default, **Ptyxis** terminal (Ctrl+Alt+T), **Starship** prompt, modern CLI utilities (`ripgrep`, `fd`, `bat`, `eza`, `zoxide`, `direnv`, `btop`, `ncdu`, `tmux`, `jq`, mikefarah's `yq`), and **yazi** file manager (with rich media and file previews). |
 | [`03-development.sh`](03-development.sh) | **Development** | Installs backend dev tools: Docker Engine with Compose v2 and Buildx (user added to the `docker` group), `httpie`, GitHub CLI (`gh`), `lazygit`, `lazydocker`, DBeaver (Flatpak), Bruno (Flatpak), PhpStorm (installed to `/opt`), and opens firewall port `9003` for Docker-to-host Xdebug connection. |
