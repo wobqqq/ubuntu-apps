@@ -23,8 +23,8 @@ make links              # every download the scripts use still resolves, with it
 make ready              # lint + test: run before every commit
 ```
 
-Scripts run as the **normal user** and call `sudo` themselves. The one exception
-is `predator-pt316-51s/install-nvidia.sh`, which requires root and exits if
+Scripts run as the **normal user** and call `sudo` themselves. The exception
+is the hardware scripts in `predator-pt316-51s/`, which require root and exit if
 `$EUID -ne 0`.
 
 **Do not run these scripts to verify an edit.** They upgrade the whole system,
@@ -40,7 +40,8 @@ Flathub remote that every later script installs from. Beyond that, each script i
 independent and safe to re-run.
 
 Hardware-specific setup lives in its own subdirectory with its own README
-(`predator-pt316-51s/` — NVIDIA driver + cheatsheet for one laptop model), so the
+(`predator-pt316-51s/` — NVIDIA driver, predator-sense, Bluetooth fix and a
+cheatsheet for one laptop model), so the
 root scripts stay machine-agnostic.
 
 ## Script conventions

@@ -31,7 +31,7 @@ The repository contains modular setup scripts and hardware-specific configuratio
 | [`05-vpn.sh`](05-vpn.sh) | **VPN** | Installs Windscribe (GUI + CLI, verified `.deb` from its GitHub release). It manages its own firewall rules. |
 | [`06-gemini-cli.sh`](06-gemini-cli.sh) | **AI CLI** | Node.js + Gemini CLI, with npm's global prefix in `~/.local`. |
 | [`07-claude-code.sh`](07-claude-code.sh) | **Claude Code** | Native Claude Code binary in `~/.local/bin`, verified against the release manifest's SHA-256; updates itself. |
-| [`predator-pt316-51s/`](predator-pt316-51s/) | **Hardware** | Custom configuration for the Acer Predator Triton 300 SE laptop, including `install-nvidia.sh` (the driver `ubuntu-drivers` recommends) and `nvidia-cheatsheet.md` for GPU monitoring and troubleshooting. |
+| [`predator-pt316-51s/`](predator-pt316-51s/) | **Hardware** | Custom configuration for the Acer Predator Triton 300 SE laptop, including `install-nvidia.sh` (the driver `ubuntu-drivers` recommends), `install-predator-sense.sh` (fans, thermal profiles, Turbo button, RGB keyboard), `fix-bluetooth.sh` (Intel AX211 dropouts) and `nvidia-cheatsheet.md` for GPU monitoring and troubleshooting. |
 
 ---
 
@@ -61,6 +61,8 @@ To configure the dual-GPU hybrid architecture (Intel Iris Xe + discrete NVIDIA G
 ```bash
 cd predator-pt316-51s
 sudo ./install-nvidia.sh
+sudo ./install-predator-sense.sh   # optional: fans, profiles, Turbo button, RGB keyboard
+sudo ./fix-bluetooth.sh            # Bluetooth mouse/keyboard dropouts
 ```
 *Note: Ubuntu's prebuilt NVIDIA modules are signed and load with Secure Boot on; a DKMS-built one needs a MOK enrolled.*
 
