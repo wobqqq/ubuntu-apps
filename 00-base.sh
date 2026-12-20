@@ -169,6 +169,17 @@ if command -v gnome-extensions >/dev/null 2>&1; then
   echo "GNOME extensions ready (active after the next login)."
 fi
 
+# --- Lock screen: dim the wallpaper so the white clock stays readable ---
+# Our own extension, kept in this repo (gnome-extensions/): a translucent black
+# layer over the whole lock screen wallpaper and a dark shadow under the clock.
+# Copied over on every run, so editing the repo copy and re-running updates it.
+lock_ext=lockscreen-clock-style@wobqqq
+ext_dir="$HOME/.local/share/gnome-shell/extensions/$lock_ext"
+mkdir -p "$ext_dir"
+cp "$(dirname "$0")/gnome-extensions/$lock_ext/"* "$ext_dir/"
+cur=$(gsettings get org.gnome.shell enabled-extensions 2>/dev/null || echo "[]")
+gsettings set org.gnome.shell enabled-extensions "$(gvariant_list_append "$cur" "$lock_ext")" 2>/dev/null || true
+
 echo
 echo "Your public SSH key (add it to GitHub / GitLab / your servers):"
 cat "$HOME/.ssh/id_ed25519.pub"

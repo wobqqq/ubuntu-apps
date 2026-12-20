@@ -82,6 +82,11 @@ Foundation for everything else. Not apps, but the setup they depend on:
   - **Unblank** — keep the screen on / readable while locked
 
   AppIndicator Support is not installed: Ubuntu builds it in.
+- **Lock Screen Clock Style** — our own extension ([`gnome-extensions/`](gnome-extensions/)):
+  dims the whole lock screen wallpaper and shadows the clock, so the white text
+  stays readable on any picture. How dark: the `rgba(0, 0, 0, 0.35)` line in its
+  `stylesheet.css`; edit it in the repo and re-run `./00-base.sh`, then log out and in.
+  It only runs while the screen is locked, so Extensions shows it as off otherwise.
 
 ---
 

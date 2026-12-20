@@ -44,6 +44,9 @@ Hardware-specific setup lives in its own subdirectory with its own README
 cheatsheet for one laptop model), so the
 root scripts stay machine-agnostic.
 
+Our own GNOME Shell extensions live in `gnome-extensions/<uuid>/`; `00-base.sh`
+copies them into `~/.local/share/gnome-shell/extensions` and enables them.
+
 ## Script conventions
 
 Every root script follows the same shape — match it when adding one:

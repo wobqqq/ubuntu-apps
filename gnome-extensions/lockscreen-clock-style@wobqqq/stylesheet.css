@@ -1,0 +1,15 @@
+/* How dark the wallpaper gets: the last number, 0 (none) to 1 (black). */
+.lockscreen-clock-style-dim {
+  background-color: rgba(0, 0, 0, 0.35);
+}
+
+/* Text color: change #ffffff here. */
+.unlock-dialog .unlock-dialog-clock {
+  color: #ffffff;
+}
+
+.unlock-dialog .unlock-dialog-clock .unlock-dialog-clock-time,
+.unlock-dialog .unlock-dialog-clock .unlock-dialog-clock-date,
+.unlock-dialog .unlock-dialog-clock .unlock-dialog-clock-hint {
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+}

@@ -1,0 +1,7 @@
+{
+  "uuid": "lockscreen-clock-style@wobqqq",
+  "name": "Lock Screen Clock Style",
+  "description": "Dims the whole lock screen wallpaper and gives the clock a dark shadow, so the white text stays readable on any picture.",
+  "shell-version": ["50"],
+  "session-modes": ["unlock-dialog"]
+}
