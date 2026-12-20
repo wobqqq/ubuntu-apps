@@ -8,6 +8,8 @@ features (fans, thermal profiles, RGB keyboard).
 |---|---|
 | [`install-nvidia.sh`](install-nvidia.sh) | Installs the recommended proprietary NVIDIA driver (`ubuntu-drivers`) |
 | [`nvidia-cheatsheet.md`](nvidia-cheatsheet.md) | Monitoring, PRIME offload and troubleshooting commands |
+| [`install-predator-sense.sh`](install-predator-sense.sh) | Installs [predator-sense](https://github.com/wobqqq/predator-sense): fans, thermal profiles, Turbo button, RGB keyboard, battery limit |
+| [`fix-bluetooth.sh`](fix-bluetooth.sh) | Stops Bluetooth mouse/keyboard lag and dropouts (Intel AX211 power saving) |
 
 ## 1. NVIDIA driver
 
@@ -49,11 +51,80 @@ Turbo-button toggle, fan control, RGB keyboard, and battery/temperature
 monitoring — all as simple console commands.
 
 ```bash
-git clone https://github.com/wobqqq/predator-sense.git
-cd predator-sense
-sudo ./install.sh
+sudo ./install-predator-sense.sh
 ```
 
-Requires a systemd-based distro, kernel headers + gcc/make, and Secure Boot
-disabled. See the [predator-sense README](https://github.com/wobqqq/predator-sense)
-for full details.
+It clones the repo into `/usr/local/src/predator-sense` (re-running updates it to
+the latest `main`) and runs its installer, which builds the driver with DKMS, so a
+kernel update rebuilds it by itself. Log out and back in once afterwards, then:
+
+```bash
+profile      # thermal profile: quiet / balanced / balanced-performance / performance
+turbo        # what the Turbo button toggles
+fan          # fan curve, auto, max or a manual %
+temps        # live temperatures and fan RPM
+kb           # RGB keyboard colours, zones, effects, brightness
+battery      # 80% charge limit, calibration
+usbcharge    # USB charging while the laptop is off
+dkms status linuwu-sense    # one "installed" line per kernel
+```
+
+Uninstall with `sudo /usr/local/src/predator-sense/uninstall.sh`, then reboot.
+The driver is unsigned: with Secure Boot on, enrol the DKMS MOK at the next boot or
+turn Secure Boot off. See the [predator-sense README](https://github.com/wobqqq/predator-sense)
+for the details.
+
+## 3. Bluetooth dropouts (Intel AX211)
+
+The laptop's Intel AX211 Bluetooth sits on the internal USB bus (`8087:0033`).
+USB power saving puts it to sleep between mouse and keyboard reports (autosuspend)
+and USB2 LPM causes HCI timeouts, so a Bluetooth mouse or keyboard reacts only after
+1–3 s, disconnects, or Bluetooth stays down after resume. Kernel, bluez and
+linux-firmware updates change the timings, which is why it comes back after an
+upgrade. The fix keeps the adapter awake:
+
+| File | Setting |
+|---|---|
+| `/etc/modprobe.d/btusb.conf` | `options btusb enable_autosuspend=0` |
+| `/etc/udev/rules.d/50-bluetooth-no-autosuspend.rules` | `power/control=on`, `usb2_hardware_lpm=0` for `8087:0033` |
+| `/etc/bluetooth/main.conf` | `FastConnectable = true` in `[General]` — faster reconnect after sleep |
+
+```bash
+sudo ./fix-bluetooth.sh
+sudo reboot
+```
+
+Battery use rises only slightly: the adapter just never enters deep sleep. Another
+adapter needs its own ID in the udev rule (`lsusb | grep -i bluetooth`).
+
+Check that it works:
+
+```bash
+cat /sys/module/btusb/parameters/enable_autosuspend          # N
+for d in /sys/bus/usb/devices/*; do
+  [ "$(cat $d/idVendor 2>/dev/null)" = 8087 ] && \
+  echo "$d control=$(cat $d/power/control) lpm=$(cat $d/power/usb2_hardware_lpm)"
+done                                                          # control=on lpm=disabled
+grep '^FastConnectable' /etc/bluetooth/main.conf              # FastConnectable = true
+```
+
+If it breaks again:
+
+- Check the three settings above. A bluez upgrade asks whether to keep your
+  modified `main.conf`: keep it, or re-run the script.
+- `sudo systemctl restart bluetooth`
+- Boot the previous kernel from the GRUB menu; if Bluetooth works there, the new
+  kernel or firmware is to blame — wait for the next update.
+- Remove and re-pair the device: `bluetoothctl remove <MAC>`.
+- Errors: `journalctl -k -b | grep -iE 'bluetooth|btusb|btintel'` and
+  `journalctl -u bluetooth -b`. Bad signs: `hci0: command 0x.... tx timeout`,
+  `Failed to send`, `Reset`, `Hardware error`. `policy_grace_timeout() Fallback
+  profile connection failed` is harmless.
+
+Undo it:
+
+```bash
+sudo rm /etc/modprobe.d/btusb.conf /etc/udev/rules.d/50-bluetooth-no-autosuspend.rules
+sudo sed -i 's/^FastConnectable = true/#FastConnectable = false/' /etc/bluetooth/main.conf
+sudo reboot
+```
