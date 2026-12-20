@@ -195,7 +195,7 @@ y                     # browse files, cd on exit
 | **lazydocker** | Terminal UI for Docker/compose — browse containers, tail logs, exec. Run `lazydocker` |
 | **DBeaver** *(Flatpak)* | Universal database GUI client |
 | **Bruno** *(Flatpak)* | Offline, git-friendly API client (REST/GraphQL) |
-| **PhpStorm** | PHP IDE, extracted to `/opt` — launch `/opt/PhpStorm-*/bin/phpstorm.sh` |
+| **PhpStorm** | PHP IDE, extracted to `/opt` — in the app menu and pinned to the dock; `phpstorm .` opens the current directory |
 
 **Examples:**
 ```bash
