@@ -80,7 +80,8 @@ Foundation for everything else. Not apps, but the setup they depend on:
   - **Wallpaper Slideshow** — rotate the desktop wallpaper on a timer
   - **Lock Screen Extension** — customize the lock screen
   - **Unblank** — keep the screen on / readable while locked
-  - **Net speed Simplified** — upload/download speed in the top bar; click it to cycle display modes
+  - **Astra Monitor** — CPU, memory, disk, network and sensors in the top bar; click a monitor
+    for details and its top processes, right-click → Preferences to choose what is shown
   - **IP Finder** — public IP and its country in the top bar; click it for details and a map (handy to check the VPN is up)
 
   AppIndicator Support is not installed: Ubuntu builds it in.

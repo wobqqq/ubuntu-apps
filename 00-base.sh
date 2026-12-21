@@ -141,12 +141,15 @@ gs org.gnome.desktop.interface show-battery-percentage true
 # site for the build matching the running shell version, install it per-user, and
 # enable it (a freshly installed extension activates on the next login on Wayland).
 # AppIndicator Support is not in the list: Ubuntu builds it in (ubuntu-appindicators).
+# Astra Monitor reads the CPU and memory through libgtop, which Ubuntu does not
+# install by default; without it those monitors stay empty.
+sudo apt-get install -y gir1.2-gtop-2.0
 GNOME_EXTENSIONS=(
   779    # Clipboard Indicator      — clipboard history in the top bar (Wayland-friendly)
   6281   # Wallpaper Slideshow      — rotate the desktop wallpaper on a timer
   7472   # Lock Screen Extension    — customize the lock screen
   1414   # Unblank                  — keep the screen on / readable while locked
-  3724   # Net speed Simplified     — upload/download speed in the top bar
+  6682   # Astra Monitor            — CPU, memory, disk, network and sensors in the top bar
   2983   # IP Finder                — public IP, country and VPN status in the top bar
 )
 if command -v gnome-extensions >/dev/null 2>&1; then
