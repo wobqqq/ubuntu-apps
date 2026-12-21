@@ -151,6 +151,7 @@ GNOME_EXTENSIONS=(
   1414   # Unblank                  — keep the screen on / readable while locked
   6682   # Astra Monitor            — CPU, memory, disk, network and sensors in the top bar
   2983   # IP Finder                — public IP, country and VPN status in the top bar
+  9819   # WeatherPanel             — current weather and forecasts in the top bar
 )
 if command -v gnome-extensions >/dev/null 2>&1; then
   SHELL_VER=$(gnome-shell --version 2>/dev/null | grep -oE '[0-9]+' | head -1 || true)
