@@ -5,7 +5,8 @@
 # Enables the universe/multiverse components and the Flathub remote that every
 # later script installs from, upgrades the system, installs codecs and core
 # utilities, turns on ufw, creates an SSH key, and applies GNOME tweaks
-# (HiDPI scaling, desktop settings, Shell extensions).
+# (HiDPI scaling, desktop settings, Shell extensions) and makes the sound output
+# follow Bluetooth devices as they connect.
 #
 #   ./00-base.sh
 
@@ -179,6 +180,17 @@ mkdir -p "$ext_dir"
 cp "$(dirname "$0")/gnome-extensions/$lock_ext/"* "$ext_dir/"
 cur=$(gsettings get org.gnome.shell enabled-extensions 2>/dev/null || echo "[]")
 gsettings set org.gnome.shell enabled-extensions "$(gvariant_list_append "$cur" "$lock_ext")" 2>/dev/null || true
+
+# --- Sound: switch to Bluetooth audio when it connects, back to the speakers after ---
+# WirePlumber sticks to the output picked last, so a Bluetooth speaker that
+# connects stays silent, and when headphones go it can fall back to an HDMI port.
+# A small hook of ours (wireplumber/) makes a newly connected Bluetooth output
+# the default; without the stored history, priority picks the laptop speakers next.
+sudo install -Dm644 "$(dirname "$0")/wireplumber/bluetooth-switch-on-connect.lua" \
+  /usr/local/share/wireplumber/scripts/bluetooth-switch-on-connect.lua
+sudo install -Dm644 "$(dirname "$0")/wireplumber/51-bluetooth-switch-on-connect.conf" \
+  /etc/wireplumber/wireplumber.conf.d/51-bluetooth-switch-on-connect.conf
+systemctl --user try-restart wireplumber.service || true
 
 echo
 echo "Your public SSH key (add it to GitHub / GitLab / your servers):"

@@ -46,6 +46,8 @@ root scripts stay machine-agnostic.
 
 Our own GNOME Shell extensions live in `gnome-extensions/<uuid>/`; `00-base.sh`
 copies them into `~/.local/share/gnome-shell/extensions` and enables them.
+Our WirePlumber hook (Bluetooth output becomes the default on connect) lives in
+`wireplumber/`; `00-base.sh` installs it system-wide.
 
 ## Script conventions
 

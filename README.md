@@ -87,6 +87,11 @@ Foundation for everything else. Not apps, but the setup they depend on:
   stays readable on any picture. How dark: the `rgba(0, 0, 0, 0.35)` line in its
   `stylesheet.css`; edit it in the repo and re-run `./00-base.sh`, then log out and in.
   It only runs while the screen is locked, so Extensions shows it as off otherwise.
+- **Sound output follows Bluetooth** — a WirePlumber hook of ours ([`wireplumber/`](wireplumber/)):
+  Bluetooth headphones or a speaker become the output as soon as they connect;
+  when they disconnect, sound goes back to the laptop speakers, not to an HDMI port.
+  Picking an output by hand in Settings → Sound still works until the next connect.
+  Check what is the default now: `wpctl status` (the `*` under Sinks).
 
 ---
 
