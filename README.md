@@ -110,7 +110,7 @@ Foundation for everything else. Not apps, but the setup they depend on:
 | **Xournal++** | Handwritten notes and PDF annotation |
 | **KeePassXC** | Password manager (local vault) |
 | **FileZilla** | FTP / SFTP client |
-| **Transmission** | Torrent client |
+| **Transmission** | Torrent client — a clicked `.torrent` opens in the running window too |
 | **Flameshot** | Screenshot tool — **bound to the PrintScreen key**, allowed to capture the screen on Wayland |
 | **wl-clipboard** | `wl-copy` / `wl-paste` — lets terminal apps (Claude Code) paste a copied screenshot |
 | **Apostrophe** *(Flatpak)* | Markdown editor with live preview |
@@ -120,6 +120,12 @@ arrow, blur, then copy or save). If it says *Unable to capture screen*, the
 screenshot permission was denied once: re-run `./01-everyday.sh`, and answer
 **Allow** if GNOME asks again. Paste a copied screenshot into Claude Code with
 <kbd>Ctrl</kbd>+<kbd>V</kbd>.
+
+**Transmission:** Ubuntu's AppArmor profile for it blocks D-Bus between two copies
+of the app, so a `.torrent` clicked while Transmission is open went nowhere, and
+*Open Folder* did nothing. The script adds two rules in
+`/etc/apparmor.d/local/transmission-gtk` (kept across package upgrades) and reloads
+the profile; no reboot needed. Denials still show up in `journalctl | grep transmission-gtk`.
 
 **VLC:** the script sets the ALSA audio output, turns off audio time-stretch and
 hardware video decoding, and raises the file cache to 1500 ms, so the sound no
