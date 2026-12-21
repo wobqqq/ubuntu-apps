@@ -3,7 +3,8 @@
 # 01-everyday.sh — everyday desktop apps.
 # Browser, mail, chat, office suite, media players, image tools, files, password
 # manager, screenshots.
-# Also sets sensible default apps and puts Flameshot on the PrintScreen key.
+# Also sets sensible default apps, puts Flameshot on the PrintScreen key and lets
+# Transmission open a .torrent clicked while it is already running.
 #
 # Needs universe/multiverse + Flathub — run ./00-base.sh first.
 #
@@ -84,5 +85,21 @@ busctl --user call org.freedesktop.impl.portal.PermissionStore \
   /org/freedesktop/impl/portal/PermissionStore \
   org.freedesktop.impl.portal.PermissionStore \
   SetPermission sbssas screenshot true screenshot "" 1 yes >/dev/null 2>&1 || true
+
+# --- Transmission: open a clicked .torrent in the window that is already open ---
+# Ubuntu confines transmission-gtk with AppArmor, and the profile blocks D-Bus
+# between two copies of it. A click on a .torrent starts a second copy that should
+# hand the file to the running one; it is denied and quietly exits, so nothing
+# opens unless Transmission was closed. The profile also blocks "Open Folder"
+# (Nautilus). Our rules go in the local override the profile includes, which
+# survives package upgrades; the reload applies them without a reboot.
+if [[ -f /etc/apparmor.d/transmission ]]; then
+  sudo tee /etc/apparmor.d/local/transmission-gtk >/dev/null <<'EOF'
+# Written by ubuntu-apps/01-everyday.sh
+dbus (send, receive) bus=session path=/com/transmissionbt/transmission{,/**} peer=(label=transmission-gtk),
+dbus send bus=session path=/org/gnome/Nautilus interface=org.freedesktop.Application peer=(name=org.gnome.Nautilus),
+EOF
+  sudo apparmor_parser -r /etc/apparmor.d/transmission || true
+fi
 
 echo "Everyday apps installed. Press PrintScreen to test Flameshot."
