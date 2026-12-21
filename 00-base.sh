@@ -146,6 +146,8 @@ GNOME_EXTENSIONS=(
   6281   # Wallpaper Slideshow      — rotate the desktop wallpaper on a timer
   7472   # Lock Screen Extension    — customize the lock screen
   1414   # Unblank                  — keep the screen on / readable while locked
+  3724   # Net speed Simplified     — upload/download speed in the top bar
+  2983   # IP Finder                — public IP, country and VPN status in the top bar
 )
 if command -v gnome-extensions >/dev/null 2>&1; then
   SHELL_VER=$(gnome-shell --version 2>/dev/null | grep -oE '[0-9]+' | head -1 || true)
