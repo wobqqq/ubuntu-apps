@@ -83,6 +83,8 @@ Foundation for everything else. Not apps, but the setup they depend on:
   - **Astra Monitor** — CPU, memory, disk, network and sensors in the top bar; click a monitor
     for details and its top processes, right-click → Preferences to choose what is shown
   - **IP Finder** — public IP and its country in the top bar; click it for details and a map (handy to check the VPN is up)
+  - **WeatherPanel** — current weather in the top bar; click it for hourly and multi-day forecasts,
+    location and units in its settings (Extensions app → WeatherPanel)
 
   AppIndicator Support is not installed: Ubuntu builds it in.
 - **Lock Screen Clock Style** — our own extension ([`gnome-extensions/`](gnome-extensions/)):
