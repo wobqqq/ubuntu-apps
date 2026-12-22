@@ -10,6 +10,7 @@ features (fans, thermal profiles, RGB keyboard).
 | [`nvidia-cheatsheet.md`](nvidia-cheatsheet.md) | Monitoring, PRIME offload and troubleshooting commands |
 | [`install-predator-sense.sh`](install-predator-sense.sh) | Installs [predator-sense](https://github.com/wobqqq/predator-sense): fans, thermal profiles, Turbo button, RGB keyboard, battery limit |
 | [`fix-bluetooth.sh`](fix-bluetooth.sh) | Stops Bluetooth mouse/keyboard lag and dropouts (Intel AX211 power saving) |
+| [External USB adapter](#4-external-usb-bluetooth-adapter-built-in-ax211-off) | Switches the built-in AX211 Bluetooth off for a USB adapter (no script, two commands) |
 
 ## 1. NVIDIA driver
 
@@ -126,5 +127,49 @@ Undo it:
 ```bash
 sudo rm /etc/modprobe.d/btusb.conf /etc/udev/rules.d/50-bluetooth-no-autosuspend.rules
 sudo sed -i 's/^FastConnectable = true/#FastConnectable = false/' /etc/bluetooth/main.conf
+sudo reboot
+```
+
+## 4. External USB Bluetooth adapter (built-in AX211 off)
+
+Even with the fixes above the AX211 firmware still crashes now and then
+(`hci0: Hardware error 0x0a/0x0c`), and its headset (HFP) audio is broken on Linux:
+in mSBC the headset microphone records near silence, in CVSD it sounds muffled and
+the kernel logs `hci0: corrupted SCO packet`. Windows avoids this by routing the
+voice through the audio DSP, which Linux does not do on this laptop. The way out is
+a USB adapter with a Realtek RTL8761B chip (Cudy BU530, TP-Link UB500, Ugreen CM390):
+Ubuntu loads its firmware (`rtl_bt/rtl8761bu_fw.bin`) out of the box.
+
+Plug the adapter in, then switch the built-in one off. Wi-Fi is not affected:
+
+```bash
+echo 'ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="8087", ATTR{idProduct}=="0033", ATTR{authorized}="0"' | sudo tee /etc/udev/rules.d/81-disable-intel-bt.rules
+sudo udevadm control --reload
+sudo reboot
+```
+
+Two adapters at once are possible but awkward: GNOME Settings shows only the
+default one, and each pairing belongs to one adapter. After the reboot re-pair
+every device in Settings → Bluetooth (keyboard, mouse, headphones). The rule is
+in `/etc`, so updates keep it; without the USB adapter there is no Bluetooth at all
+until it is plugged back in.
+
+Check that it works:
+
+```bash
+bluetoothctl list                     # one controller: the USB adapter
+for d in /sys/bus/usb/devices/*; do
+  [ "$(cat $d/idVendor 2>/dev/null)" = 8087 ] && echo "$d authorized=$(cat $d/authorized)"
+done                                  # authorized=0
+```
+
+For calls, keep the headphones in an A2DP codec (AAC or LDAC) and pick the laptop's
+**Digital Microphone** as the input in Settings → Sound: an app that opens the
+headset microphone switches the headphones to the mono, phone-quality HFP profile.
+
+Undo it:
+
+```bash
+sudo rm /etc/udev/rules.d/81-disable-intel-bt.rules
 sudo reboot
 ```
